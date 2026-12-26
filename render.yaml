@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: vectors-chess
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: MODS
+        sync: false
