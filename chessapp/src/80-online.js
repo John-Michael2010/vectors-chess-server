@@ -243,7 +243,33 @@
     if (!O.me) return;
     $('#onlineMe').innerHTML = '<div class="pRow"><div class="avatar">' + VC.esc(O.me.handle.charAt(0).toUpperCase()) + '</div><div><div class="ttl">' + VC.esc(O.me.handle) +
       (O.me.isGuest ? ' <span class="chip dim" style="margin-left:6px">guest</span>' : '') + '</div>' +
-      '<div class="sub">' + VC.esc(accountLine(O.me)) + '</div></div><div class="right"><a href="#" id="onReport">report</a><br><a href="#" id="onSignout">sign out</a></div></div>';
+      '<div class="sub">' + VC.esc(accountLine(O.me)) + '</div></div><div class="right">' + (O.me.role === 'admin' ? '' : '<a href="#" id="onClaimAdmin">admin</a><br>') + '<a href="#" id="onRename">change name</a><br><a href="#" id="onReport">report</a><br><a href="#" id="onSignout">sign out</a></div></div>' +
+      '<div id="renameBox" hidden style="margin-top:10px"><div class="searchRow"><input id="renameInput" type="text" placeholder="new display name" maxlength="20" autocomplete="off" spellcheck="false"><button class="btn" id="renameSave">Save</button></div><div class="authErr" id="renameErr"></div></div>';
+    var ca = $('#onClaimAdmin');
+    if (ca) ca.onclick = function (e) {
+      e.preventDefault();
+      var secret = window.prompt('Admin secret for this server (ADMIN_SECRET). It is checked on the server; a wrong one changes nothing.', '');
+      if (!secret) return;
+      api('/api/auth/admin-claim', 'POST', { secret: secret })
+        .then(function (d) { O.me = d.user; renderMe(); if (VC.Features) VC.Features.loadAll(); VC.toast('This account is now admin'); })
+        .catch(function (e2) { VC.toast(e2.message); });
+    };
+    var rn = $('#onRename');
+    if (rn) rn.onclick = function (e) {
+      e.preventDefault();
+      var box = $('#renameBox');
+      box.hidden = !box.hidden;
+      if (!box.hidden) { $('#renameInput').value = O.me.handle; $('#renameInput').focus(); }
+    };
+    var rs = $('#renameSave');
+    if (rs) rs.onclick = function () {
+      var name = ($('#renameInput').value || '').trim();
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { $('#renameErr').textContent = 'The display name must be 3-20 letters, numbers or _.'; return; }
+      rs.disabled = true; rs.textContent = 'Saving…';
+      api('/api/account/handle', 'POST', { handle: name })
+        .then(function (d) { rs.disabled = false; rs.textContent = 'Save'; O.me = d.user; renderMe(); refreshLobby(); if (VC.Features) VC.Features.loadAll(); VC.toast('Display name is now ' + d.user.handle); })
+        .catch(function (e2) { rs.disabled = false; rs.textContent = 'Save'; $('#renameErr').textContent = e2.message; });
+    };
     var rep = $('#onReport');
     if (rep) rep.onclick = function (e) { e.preventDefault(); if (VC.Features) VC.Features.openReport(''); };
     var out = $('#onSignout');
@@ -350,12 +376,14 @@
       if (O.offline) { err(noServerMsg()); serverDown(); return; }
       var email = ($('#onHandle').value || '').trim();
       var pass = $('#onPass').value || '';
+      var name = ($('#onName') && $('#onName').value || '').trim();
+      if (name && !/^[A-Za-z0-9_]{3,20}$/.test(name)) { err('The display name must be 3-20 letters, numbers or _.'); return; }
       if (!/^[^@\s]+@[^@\s.]+\.[^@\s]{2,}$/.test(email)) { err('Type your email address, for example you@example.com. No email? Use Continue as guest below.'); return; }
       if (pass.length < 8) { err('The password needs at least 8 characters.'); return; }
       var btns = [$('#onSignup'), $('#onSignin')];
       btns.forEach(function (b) { if (b) b.disabled = true; });
       var done = function () { btns.forEach(function (b) { if (b) b.disabled = false; }); };
-      api(path, 'POST', { email: email, password: pass })
+      api(path, 'POST', name ? { email: email, password: pass, handle: name } : { email: email, password: pass })
         .then(function (d) { done(); signedIn(d.user, d.token); if (okMsg) VC.toast(okMsg); })
         .catch(function (e) { done(); err(e.message); if (/No server connected/.test(e.message || '')) serverDown(); });
     };

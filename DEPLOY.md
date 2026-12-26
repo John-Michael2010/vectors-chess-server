@@ -140,8 +140,42 @@ nothing breaks. Facebook has the same flow behind `FACEBOOK_CLIENT_ID`,
 `FACEBOOK_CLIENT_SECRET` and `FACEBOOK_REDIRECT_URI`, and stays switched off with
 a plain reason until a Meta developer app exists.
 
-Optional tuning: `FREE_ANALYSES_PER_DAY` (default 3), `FREE_PUZZLES_PER_DAY`
-(default 20), `MODS` (comma-separated handles that become admins).
+Optional tuning: `FREE_ANALYSES_PER_DAY` (default 3) and `FREE_PUZZLES_PER_DAY`
+(default 20).
+
+## Admin, and why registration can never make one
+
+Signing up always creates a player. No email address, display name or leftover
+environment value can produce an admin: that hole was closed on purpose.
+
+To make one account admin, set:
+
+```
+ADMIN_EMAIL=you@example.com      # optional, pins it to that exact address
+ADMIN_SECRET=a long random string
+```
+
+then sign in with that account in the app, tap "admin" on the account card and
+paste the secret once. The server compares it in constant time, and when
+ADMIN_EMAIL is set it also requires that exact address on the account. From then
+on that account can open the admin panel and give other accounts roles.
+
+With ADMIN_SECRET unset there is no admin at all, and every admin route answers
+403. Nothing is granted by a name in an environment variable any more.
+
+## Does the data survive a redeploy?
+
+No. On the free instance the disk is ephemeral: the SQLite file lives inside the
+container, so a redeploy, a restart, or the instance sleeping and waking with a
+new container starts from an empty database. Accounts, ratings, games, lesson
+progress and tournaments all reset. It is the host's limit, not the code's.
+
+To keep data you need one of:
+- a Render disk (paid) mounted at /var/data with DB_FILE=/var/data/chess.db, or
+- a managed Postgres and a small swap of the db.js layer.
+
+Until then, the sequence after each deploy is: sign up again with the same email
+and display name, then tap "admin" and paste ADMIN_SECRET.
 
 ## Rebuilding the client
 

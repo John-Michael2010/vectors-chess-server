@@ -77,14 +77,38 @@ function uniqueHandle(base) {
   while (db.prepare('SELECT id FROM users WHERE handle_lc = ?').get(cand.toLowerCase())) { n += 1; cand = h.slice(0, 16) + n; }
   return cand;
 }
-function modsList() {
-  return String(process.env.MODS || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+/* Admin is never decided by a name or an address on its own. Registration always
+   makes a player. The one bootstrap path needs ADMIN_SECRET (and, when
+   ADMIN_EMAIL is set, that exact address on the account), so nobody can become
+   admin by picking a clever email or display name. */
+function adminSecretConfigured() { return !!String(process.env.ADMIN_SECRET || ''); }
+function adminSecretOk(secret) {
+  const want = String(process.env.ADMIN_SECRET || '');
+  if (!want) return false;
+  const got = Buffer.from(String(secret || ''));
+  const ref = Buffer.from(want);
+  if (got.length !== ref.length) return false;
+  return crypto.timingSafeEqual(got, ref);
 }
+function adminEmailOk(email) {
+  const want = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  if (!want) return true;
+  return String(email || '').trim().toLowerCase() === want;
+}
+function canBootstrapAdmin(email, secret) {
+  return adminSecretConfigured() && adminSecretOk(secret) && adminEmailOk(email);
+}
+function handleOk(h) { return /^[A-Za-z0-9_]{3,20}$/.test(String(h || '')); }
+function handleTaken(h, exceptId) {
+  const row = db.prepare('SELECT id FROM users WHERE handle_lc = ?').get(String(h).toLowerCase());
+  return !!(row && row.id !== exceptId);
+}
+
 function createUser(fields) {
   const handle = uniqueHandle(fields.handle);
   const uid = id('u');
   const email = fields.email ? String(fields.email).trim() : null;
-  const role = modsList().indexOf(handle.toLowerCase()) >= 0 ? 'admin' : 'player';
+  const role = 'player';   /* registration never produces an admin */
   db.prepare('INSERT INTO users (id, handle, handle_lc, email, email_lc, pass_hash, rating, rated_games, created_at, last_seen_at, role, is_guest) VALUES (?,?,?,?,?,?,1200,0,?,?,?,?)')
     .run(uid, handle, handle.toLowerCase(), email, email ? email.toLowerCase() : null,
       fields.passHash || '', now(), now(), role, fields.isGuest ? 1 : 0);
@@ -109,14 +133,21 @@ app.post('/api/auth/signup', function (req, res) {
     if (db.prepare('SELECT id FROM users WHERE email_lc = ?').get(email.toLowerCase())) {
       return res.status(409).json({ error: 'an account with that email already exists. Sign in instead.' });
     }
-    if (!handle) handle = email.split('@')[0].replace(/[^A-Za-z0-9_]/g, '').slice(0, 16) || 'Player';
+    if (!handle) {
+      handle = email.split('@')[0].replace(/[^A-Za-z0-9_]/g, '').slice(0, 16) || 'Player';
+      if (handle.length < 3) handle = 'Player';
+      handle = uniqueHandle(handle);
+    }
   }
-  if (!/^[A-Za-z0-9_]{3,20}$/.test(handle)) return res.status(400).json({ error: 'handle must be 3-20 letters, numbers or _' });
+  if (!handleOk(handle)) return res.status(400).json({ error: 'the display name must be 3-20 letters, numbers or _' });
   if (password.length < 8) return res.status(400).json({ error: 'password must be at least 8 characters' });
-  if (db.prepare('SELECT id FROM users WHERE handle_lc = ?').get(handle.toLowerCase())) return res.status(409).json({ error: 'that handle is taken' });
+  if (handleTaken(handle)) return res.status(409).json({ error: 'that display name is taken. Pick another one.' });
   const u = createUser({ handle: handle, email: email || null, passHash: bcrypt.hashSync(password, 10) });
+  if (body.adminSecret && canBootstrapAdmin(email, body.adminSecret)) {
+    db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(u.id);
+  }
   const token = newSession(res, u.id);
-  res.status(201).json({ user: publicUser(u), token: token });
+  res.status(201).json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)), token: token });
 });
 
 /* One tap: a real server account with no email and no password, so a person can
@@ -156,7 +187,6 @@ app.post('/api/auth/signin', function (req, res) {
   if (!u || !u.pass_hash || !bcrypt.compareSync(password, u.pass_hash)) {
     return res.status(401).json({ error: email ? 'wrong email or password' : 'wrong handle or password' });
   }
-  if (modsList().indexOf(u.handle_lc) >= 0 && u.role !== 'admin') db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(u.id);
   const token = newSession(res, u.id);
   res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)), token: token });
 });
@@ -200,6 +230,28 @@ app.get('/api/auth/session', function (req, res) {
   if (!u) return res.status(401).json({ error: 'not signed in' });
   const limits = PLAN_LIMITS[planOf(u)];
   res.json({ user: publicUser(u), limits: { plan: planOf(u), analysesPerDay: limits.analysesPerDay, puzzlesPerDay: limits.puzzlesPerDay } });
+});
+
+/* The display name is what everyone sees: lobby, game, archive, leaderboard,
+   moderator queue. It can be changed once the account exists, and it never
+   changes the account id, so rating, games and role stay. */
+app.post('/api/account/handle', auth, function (req, res) {
+  const handle = String((req.body && req.body.handle) || '').trim();
+  if (!handleOk(handle)) return res.status(400).json({ error: 'the display name must be 3-20 letters, numbers or _' });
+  if (handleTaken(handle, req.user.id)) return res.status(409).json({ error: 'that display name is taken. Pick another one.' });
+  db.prepare('UPDATE users SET handle = ?, handle_lc = ? WHERE id = ?').run(handle, handle.toLowerCase(), req.user.id);
+  res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id)) });
+});
+
+/* The one way an existing account becomes admin: prove the secret. When
+   ADMIN_EMAIL is set the account must also be that exact address. */
+app.post('/api/auth/admin-claim', auth, function (req, res) {
+  if (!adminSecretConfigured()) return res.status(400).json({ error: 'this server has no ADMIN_SECRET set, so there is no admin to claim' });
+  const secret = String((req.body && req.body.secret) || '');
+  if (!adminSecretOk(secret)) return res.status(403).json({ error: 'that admin secret is not right' });
+  if (!adminEmailOk(req.user.email)) return res.status(403).json({ error: 'this account is not the configured admin address' });
+  db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(req.user.id);
+  res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id)), claimed: true });
 });
 
 app.post('/api/auth/signout', auth, function (req, res) {
@@ -474,10 +526,10 @@ function botTurn(gameId) {
     .catch(function (e) { console.error('bot move failed:', e.message); return null; });
 }
 
+/* Moderation comes from the account's role, never from a name in the
+   environment: a stranger registering a listed name would otherwise walk in. */
 function requireMod(req, res, next) {
-  const mods = String(process.env.MODS || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
-  if (!mods.length) return res.status(503).json({ error: 'no moderators configured (set MODS=handle1,handle2)' });
-  if (mods.indexOf(String(req.user.handle).toLowerCase()) < 0) return res.status(403).json({ error: 'moderators only' });
+  if ((ROLE_RANK[roleOf(req.user)] || 0) < ROLE_RANK.moderator) return res.status(403).json({ error: 'moderators only' });
   next();
 }
 

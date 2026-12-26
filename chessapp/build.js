@@ -185,7 +185,9 @@ ${spriteCss}
       </div>
       <div class="card" id="onlineAuth">
         <div class="cardHead"><h3>Sign in</h3><span class="chip dim">server account</span></div>
+        <div class="searchRow" style="margin-bottom:8px"><input id="onName" type="text" placeholder="display name (optional)" autocomplete="nickname" autocapitalize="off" spellcheck="false" maxlength="20"></div>
         <div class="searchRow"><input id="onHandle" type="email" placeholder="email" autocomplete="email" autocapitalize="off" spellcheck="false"><input id="onPass" type="password" placeholder="password" autocomplete="current-password"></div>
+        <div class="note" id="onNameNote">Your display name is what other players see. 3-20 letters, numbers or _, and it can be changed later.</div>
         <div class="btnRow two" style="margin-top:8px"><button class="btn" id="onSignup">Create account</button><button class="btn primary" id="onSignin">Sign in</button></div>
         <div class="authOr"><span>or</span></div>
         <button class="btn wide oauthBtn" id="onGoogle"><b class="oauthDot g">G</b> Continue with Google</button>

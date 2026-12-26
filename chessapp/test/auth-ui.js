@@ -39,7 +39,7 @@ async function openPage(browser, base) {
 
 (async () => {
   fs.copyFileSync('/workspace/chessapp/dist/index.html', '/workspace/chess-server/public/index.html');
-  const off = startServer(8181, { MODS: '' }, 'off');
+  const off = startServer(8181, {}, 'off');
   const on = startServer(8182, {
     GOOGLE_CLIENT_ID: 'demo-client-id.apps.googleusercontent.com',
     GOOGLE_CLIENT_SECRET: 'demo-secret',

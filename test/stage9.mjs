@@ -12,9 +12,11 @@ async function call(j, method, path, body) {
 const stamp = Date.now().toString(36).slice(-4);
 const admin = jar(), player = jar();
 await call(admin, 'POST', '/api/auth/signup', { handle: 'judge', password: 'judge password' });
+/* admin comes from the secret, never from a name */
+const claim = await call(admin, 'POST', '/api/auth/admin-claim', { secret: process.env.ADMIN_SECRET || 'test-admin-secret' });
 await call(player, 'POST', '/api/auth/signup', { handle: 'pat' + stamp, password: 'pat password' });
 const meAdmin = await call(admin, 'GET', '/api/me');
-ok('MODS handle signs up as admin', meAdmin.json.user.role === 'admin', meAdmin.json.user);
+ok('the admin secret turns the account into an admin', claim.status === 200 && claim.json.user.role === 'admin', claim.json);
 const mePlayer = await call(player, 'GET', '/api/me');
 ok('normal account is player + free', mePlayer.json.user.role === 'player' && mePlayer.json.user.plan === 'free', mePlayer.json.user);
 const forbidden = await call(player, 'GET', '/api/admin/users');

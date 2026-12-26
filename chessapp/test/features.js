@@ -11,7 +11,7 @@ const BASE = 'http://127.0.0.1:' + PORT;
 const results = [];
 const ok = (name, cond, extra) => { results.push(cond); console.log((cond ? 'PASS ' : 'FAIL ') + name + (cond || extra === undefined ? '' : ' :: ' + JSON.stringify(extra))); };
 
-const env = Object.assign({}, process.env, { PORT: String(PORT), DB_FILE: '/tmp/feat-' + Date.now() + '.db', MODS: 'judge' });
+const env = Object.assign({}, process.env, { PORT: String(PORT), DB_FILE: '/tmp/feat-' + Date.now() + '.db', ADMIN_SECRET: 'test-admin-secret' });
 const srv = spawn(process.execPath, ['server.js'], { cwd: '/workspace/chess-server', env, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 srv.stdout.on('data', (d) => log += d);
@@ -41,6 +41,12 @@ async function waitUp() {
   await page.type('#onPass', 'a good password');
   await page.evaluate(() => document.querySelector('#onSignup').click());
   await sleep(2500);
+  await page.evaluate(async () => {
+    const r = await VC.Online.api('/api/auth/admin-claim', 'POST', { secret: 'test-admin-secret' });
+    VC.Online.me = r.user;
+  });
+  await page.evaluate(() => VC.setScreen('online'));
+  await sleep(1500);
   const me = await page.evaluate(() => VC.Online.me ? { handle: VC.Online.me.handle, role: VC.Online.me.role, plan: VC.Online.me.plan } : { err: document.querySelector('#onErr').textContent });
   ok('signed up and the admin role is applied', me && me.handle === 'judge' && me.role === 'admin', me);
 
