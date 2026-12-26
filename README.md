@@ -120,3 +120,21 @@ Irwin/Kaladin approach, at a much smaller scale.
   background timer that forfeits on time while nobody is looking.
 - No email verification, no password reset by email, no OAuth yet.
 - Single process, in-memory queue and socket map: run one instance, not a cluster.
+
+## What round 2 added
+
+- **Sign-in**: email + password, one-tap guest accounts with a 30-day token that survives reloads and restarts, and a Google OAuth 2.0 code flow that switches on from environment variables (see DEPLOY.md). Facebook uses the same provider layer and stays honestly off until a Meta app exists.
+- **Lessons**: 8 levels, 37 lessons, 62 tasks, solved on a real board with drag or tap. Wrong moves are explained and put back, hints step down to the move, stars are recorded locally and synced to the account. Every position is engine-checked before it ships (tools/build-curriculum.mjs).
+- **Puzzles**: endless supply, either from the Lichess puzzle API or generated on the server. A generated puzzle is proved with exact move generation (one legal mating move, no second winning line) and confirmed by Stockfish before it is stored. Rated per player and per puzzle; solved puzzles are never served again.
+- **Plans**: Free and Premium tiers that gate analyses and puzzles per day. There is no payment code anywhere; an admin switches a tier on.
+- **Feature screens**: game archive with replay and server analysis (blunders, mistakes, inaccuracies, accuracy % per side), following, leaderboard, Swiss and arena tournaments, a report form that lands in the moderator queue, and a moderator/admin panel.
+- **Roles**: player, moderator and admin, enforced on the server with 403s, not just hidden in the UI.
+
+## What is deliberately not here
+
+- No payments, prices or checkout of any kind.
+- Facebook login is wired but switched off until a Meta developer app exists.
+- Swiss pairing is score-based with no repeat opponents; there is no multi-round scheduler, bye handling or Buchholz tiebreak.
+- Analysis uses a fixed shallow server search: no opening names, no eval graph, no best-move arrows.
+- Generated puzzles are mate puzzles; motif variety comes from Lichess when the server can reach it.
+- No email verification, password reset, chat or notifications.

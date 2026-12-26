@@ -5,77 +5,201 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const http = require('http');
 const db = require('./db');
+const sessions = require('./sessions');
+const oauth = require('./oauth');
 const games = require('./games');
 const botMod = require('./bot');
 const bot = botMod.Bot;
 const integrity = require('./integrity');
+const analysis = require('./analysis');
+const puzzles = require('./puzzles');
 const { WebSocketServer } = require('ws');
 
 const app = express();
 app.use(express.json({ limit: '256kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-const SESSION_COOKIE = 'vc_sid';
-const SESSION_DAYS = 30;
+const SESSION_COOKIE = sessions.SESSION_COOKIE;
+const SESSION_DAYS = sessions.SESSION_DAYS;
 const now = () => new Date().toISOString();
 const id = (p) => p + '_' + crypto.randomBytes(9).toString('base64url');
+const parseCookies = sessions.parseCookies;
 
-function parseCookies(req) {
-  const out = {};
-  (req.headers.cookie || '').split(';').forEach(function (part) {
-    const i = part.indexOf('=');
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
-  });
-  return out;
+/* The client may be a copy opened from a file, so it is a different origin.
+   Cookies still work for the hosted copy; the file copy sends a Bearer token. */
+app.use(function (req, res, next) {
+  const origin = req.headers.origin;
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+const ROLE_RANK = { player: 0, moderator: 1, admin: 2 };
+const PLAN_LIMITS = {
+  free: {
+    analysesPerDay: Number(process.env.FREE_ANALYSES_PER_DAY || 3),
+    puzzlesPerDay: Number(process.env.FREE_PUZZLES_PER_DAY || 20)
+  },
+  premium: { analysesPerDay: Infinity, puzzlesPerDay: Infinity }
+};
+function roleOf(u) { return ROLE_RANK[u && u.role] != null ? u.role : 'player'; }
+function planOf(u) { return (u && u.plan === 'premium') ? 'premium' : 'free'; }
+function requireRole(min) {
+  return function (req, res, next) {
+    if ((ROLE_RANK[roleOf(req.user)] || 0) < ROLE_RANK[min]) return res.status(403).json({ error: min + ' only' });
+    next();
+  };
+}
+function startOfDay() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); }
+function usageToday(table, userId, column) {
+  const col = column || 'at';
+  return db.prepare('SELECT COUNT(*) c FROM ' + table + ' WHERE user_id = ? AND ' + col + ' >= ?').get(userId, startOfDay()).c;
 }
 function publicUser(u) {
-  return u ? { id: u.id, handle: u.handle, rating: u.rating, ratedGames: u.rated_games, createdAt: u.created_at } : null;
+  if (!u) return null;
+  return {
+    id: u.id, handle: u.handle, rating: u.rating, ratedGames: u.rated_games, createdAt: u.created_at,
+    role: roleOf(u), plan: planOf(u), puzzleRating: u.puzzle_rating || 1200,
+    bannedUntil: u.banned_until || null, mutedUntil: u.muted_until || null,
+    email: u.email || null, isGuest: !!u.is_guest, hasPassword: !!u.pass_hash
+  };
 }
-function newSession(res, userId) {
-  const token = crypto.randomBytes(32).toString('base64url');
-  const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
-  db.prepare('INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?,?,?,?)').run(token, userId, now(), expires);
-  res.cookie(SESSION_COOKIE, token, { httpOnly: true, sameSite: 'lax', maxAge: SESSION_DAYS * 86400000 });
-  return token;
+function emailOk(e) { return /^[^@\s]+@[^@\s.]+\.[^@\s]{2,}$/.test(String(e || '')); }
+function uniqueHandle(base) {
+  let h = String(base || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16);
+  if (h.length < 3) h = 'Player';
+  let cand = h, n = 1;
+  while (db.prepare('SELECT id FROM users WHERE handle_lc = ?').get(cand.toLowerCase())) { n += 1; cand = h.slice(0, 16) + n; }
+  return cand;
 }
-function auth(req, res, next) {
-  const token = parseCookies(req)[SESSION_COOKIE];
-  if (!token) return res.status(401).json({ error: 'not signed in' });
-  const s = db.prepare('SELECT * FROM sessions WHERE token = ?').get(token);
-  if (!s || s.expires_at < now()) return res.status(401).json({ error: 'session expired' });
-  const u = db.prepare('SELECT * FROM users WHERE id = ?').get(s.user_id);
-  if (!u) return res.status(401).json({ error: 'no such user' });
-  req.user = u;
-  req.sessionToken = token;
-  db.prepare('UPDATE users SET last_seen_at = ? WHERE id = ?').run(now(), u.id);
-  next();
+function modsList() {
+  return String(process.env.MODS || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
 }
+function createUser(fields) {
+  const handle = uniqueHandle(fields.handle);
+  const uid = id('u');
+  const email = fields.email ? String(fields.email).trim() : null;
+  const role = modsList().indexOf(handle.toLowerCase()) >= 0 ? 'admin' : 'player';
+  db.prepare('INSERT INTO users (id, handle, handle_lc, email, email_lc, pass_hash, rating, rated_games, created_at, last_seen_at, role, is_guest) VALUES (?,?,?,?,?,?,1200,0,?,?,?,?)')
+    .run(uid, handle, handle.toLowerCase(), email, email ? email.toLowerCase() : null,
+      fields.passHash || '', now(), now(), role, fields.isGuest ? 1 : 0);
+  return db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
+}
+const newSession = sessions.newSession;
+const auth = sessions.auth;
 
 app.get('/api/health', function (req, res) {
   res.json({ ok: true, service: 'vectors-chess-server', version: 3, at: now() });
 });
 
+/* Sign up with email + password (the normal way in), or with a handle only,
+   which older clients and the tests still use. */
 app.post('/api/auth/signup', function (req, res) {
-  const handle = String((req.body && req.body.handle) || '').trim();
-  const password = String((req.body && req.body.password) || '');
+  const body = req.body || {};
+  const email = String(body.email || '').trim();
+  const password = String(body.password || '');
+  let handle = String(body.handle || '').trim();
+  if (email) {
+    if (!emailOk(email)) return res.status(400).json({ error: 'that email address does not look right' });
+    if (db.prepare('SELECT id FROM users WHERE email_lc = ?').get(email.toLowerCase())) {
+      return res.status(409).json({ error: 'an account with that email already exists. Sign in instead.' });
+    }
+    if (!handle) handle = email.split('@')[0].replace(/[^A-Za-z0-9_]/g, '').slice(0, 16) || 'Player';
+  }
   if (!/^[A-Za-z0-9_]{3,20}$/.test(handle)) return res.status(400).json({ error: 'handle must be 3-20 letters, numbers or _' });
   if (password.length < 8) return res.status(400).json({ error: 'password must be at least 8 characters' });
-  const exists = db.prepare('SELECT id FROM users WHERE handle_lc = ?').get(handle.toLowerCase());
-  if (exists) return res.status(409).json({ error: 'that handle is taken' });
-  const user = { id: id('u'), handle: handle, handle_lc: handle.toLowerCase(), hash: bcrypt.hashSync(password, 10), at: now() };
-  db.prepare('INSERT INTO users (id, handle, handle_lc, pass_hash, rating, rated_games, created_at, last_seen_at) VALUES (?,?,?,?,1200,0,?,?)')
-    .run(user.id, user.handle, user.handle_lc, user.hash, user.at, user.at);
-  newSession(res, user.id);
-  res.status(201).json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(user.id)) });
+  if (db.prepare('SELECT id FROM users WHERE handle_lc = ?').get(handle.toLowerCase())) return res.status(409).json({ error: 'that handle is taken' });
+  const u = createUser({ handle: handle, email: email || null, passHash: bcrypt.hashSync(password, 10) });
+  const token = newSession(res, u.id);
+  res.status(201).json({ user: publicUser(u), token: token });
+});
+
+/* One tap: a real server account with no email and no password, so a person can
+   be playing another person straight away. It keeps its rating, history and
+   role, and can be claimed later with an email + password. */
+app.post('/api/auth/guest', function (req, res) {
+  const n = crypto.randomInt(1000, 9999);
+  const u = createUser({ handle: 'Guest' + n, passHash: '', isGuest: true });
+  const token = newSession(res, u.id);
+  res.status(201).json({ user: publicUser(u), token: token, guest: true,
+    note: 'Guest account: it lives on this server and keeps its rating until you add an email and password.' });
+});
+
+/* Turn the account you are already signed in as (guest or not) into one with an
+   email and password. Same account id, so rating, history, games and role stay. */
+app.post('/api/auth/claim', auth, function (req, res) {
+  const body = req.body || {};
+  const email = String(body.email || '').trim();
+  const password = String(body.password || '');
+  if (!emailOk(email)) return res.status(400).json({ error: 'that email address does not look right' });
+  if (password.length < 8) return res.status(400).json({ error: 'password must be at least 8 characters' });
+  const taken = db.prepare('SELECT id FROM users WHERE email_lc = ?').get(email.toLowerCase());
+  if (taken && taken.id !== req.user.id) return res.status(409).json({ error: 'an account with that email already exists. Sign in to it instead.' });
+  db.prepare('UPDATE users SET email = ?, email_lc = ?, pass_hash = ?, is_guest = 0 WHERE id = ?')
+    .run(email, email.toLowerCase(), bcrypt.hashSync(password, 10), req.user.id);
+  res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id)), claimed: true });
 });
 
 app.post('/api/auth/signin', function (req, res) {
-  const handle = String((req.body && req.body.handle) || '').trim().toLowerCase();
-  const password = String((req.body && req.body.password) || '');
-  const u = db.prepare('SELECT * FROM users WHERE handle_lc = ?').get(handle);
-  if (!u || !bcrypt.compareSync(password, u.pass_hash)) return res.status(401).json({ error: 'wrong handle or password' });
-  newSession(res, u.id);
-  res.json({ user: publicUser(u) });
+  const body = req.body || {};
+  const email = String(body.email || '').trim().toLowerCase();
+  const handle = String(body.handle || '').trim().toLowerCase();
+  const password = String(body.password || '');
+  const u = email
+    ? db.prepare('SELECT * FROM users WHERE email_lc = ?').get(email)
+    : db.prepare('SELECT * FROM users WHERE handle_lc = ?').get(handle);
+  if (!u || !u.pass_hash || !bcrypt.compareSync(password, u.pass_hash)) {
+    return res.status(401).json({ error: email ? 'wrong email or password' : 'wrong handle or password' });
+  }
+  if (modsList().indexOf(u.handle_lc) >= 0 && u.role !== 'admin') db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(u.id);
+  const token = newSession(res, u.id);
+  res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)), token: token });
+});
+
+/* ---------------- lesson progress ----------------
+   Saved per account so the level map follows the player to another device.
+   A lesson keeps the best result: stars only ever go up. */
+app.get('/api/lessons/progress', auth, function (req, res) {
+  const rows = db.prepare('SELECT lesson_id, stars, done FROM lesson_progress WHERE user_id = ?').all(req.user.id);
+  const out = {};
+  rows.forEach(function (r) { out[r.lesson_id] = { stars: r.stars, done: !!r.done }; });
+  res.json({ progress: out });
+});
+
+app.post('/api/lessons/progress', auth, function (req, res) {
+  const body = (req.body && req.body.progress) || {};
+  const ids = Object.keys(body).slice(0, 500);
+  const upsert = db.prepare('INSERT INTO lesson_progress (user_id, lesson_id, stars, done, updated_at) VALUES (?,?,?,?,?) ' +
+    'ON CONFLICT(user_id, lesson_id) DO UPDATE SET stars = MAX(stars, excluded.stars), done = MAX(done, excluded.done), updated_at = excluded.updated_at');
+  let saved = 0;
+  for (const id of ids) {
+    const row = body[id] || {};
+    if (!/^[A-Za-z0-9_-]{1,24}$/.test(id)) continue;
+    const stars = Math.max(0, Math.min(3, Number(row.stars) || 0));
+    upsert.run(req.user.id, id, stars, row.done ? 1 : 0, now());
+    saved++;
+  }
+  res.json({ saved: saved });
+});
+
+/* What sign-in routes this server can actually offer right now. */
+app.get('/api/auth/providers', function (req, res) {
+  res.json({ providers: oauth.listProviders() });
+});
+
+app.use('/api/auth/oauth', oauth.router());
+
+/* Silent check used on start-up so a stored token keeps the person signed in. */
+app.get('/api/auth/session', function (req, res) {
+  const u = sessions.userFromToken(sessions.tokenFromReq(req));
+  if (!u) return res.status(401).json({ error: 'not signed in' });
+  const limits = PLAN_LIMITS[planOf(u)];
+  res.json({ user: publicUser(u), limits: { plan: planOf(u), analysesPerDay: limits.analysesPerDay, puzzlesPerDay: limits.puzzlesPerDay } });
 });
 
 app.post('/api/auth/signout', auth, function (req, res) {
@@ -95,7 +219,183 @@ app.post('/api/auth/password', auth, function (req, res) {
 });
 
 app.get('/api/me', auth, function (req, res) {
-  res.json({ user: publicUser(req.user) });
+  const limits = PLAN_LIMITS[planOf(req.user)];
+  res.json({
+    user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id)),
+    limits: { plan: planOf(req.user), analysesPerDay: limits.analysesPerDay, puzzlesPerDay: limits.puzzlesPerDay,
+              analysesUsed: usageToday('analysis_jobs', req.user.id, 'created_at'), puzzlesUsed: usageToday('puzzle_attempts', req.user.id) }
+  });
+});
+
+/* The tiers as the app shows them. Nothing here is for sale: there is no price,
+   no checkout and no way to pay. A tier is switched on by an admin. */
+app.get('/api/plans', auth, function (req, res) {
+  const me = planOf(req.user);
+  res.json({
+    current: me,
+    note: 'There is no payment anywhere in this app. The tier is switched on for your account by an admin, and nothing is charged.',
+    plans: [
+      { id: 'free', name: 'Free', switchedOn: me === 'free', includes: ['Lessons and puzzles', PLAN_LIMITS.free.analysesPerDay + ' game analyses a day', PLAN_LIMITS.free.puzzlesPerDay + ' rated puzzles a day', 'Online play and tournaments'] },
+      { id: 'premium', name: 'Premium', switchedOn: me === 'premium', includes: ['Everything in Free', 'Unlimited game analyses', 'Unlimited rated puzzles', 'Analysis of older games in the archive'] }
+    ]
+  });
+});
+
+/* ---------------- roles, plans, admin ---------------- */
+app.get('/api/admin/users', auth, requireRole('admin'), function (req, res) {
+  const rows = db.prepare('SELECT * FROM users ORDER BY created_at DESC LIMIT 200').all();
+  res.json({ users: rows.map(publicUser) });
+});
+app.post('/api/admin/users/:id/role', auth, requireRole('admin'), function (req, res) {
+  const role = String((req.body && req.body.role) || '');
+  if (['player', 'moderator', 'admin'].indexOf(role) < 0) return res.status(400).json({ error: 'role must be player, moderator or admin' });
+  const target = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
+  if (!target) return res.status(404).json({ error: 'no such user' });
+  db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, target.id);
+  res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(target.id)) });
+});
+app.post('/api/admin/users/:id/plan', auth, requireRole('admin'), function (req, res) {
+  const plan = String((req.body && req.body.plan) || '');
+  if (['free', 'premium'].indexOf(plan) < 0) return res.status(400).json({ error: 'plan must be free or premium' });
+  const target = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
+  if (!target) return res.status(404).json({ error: 'no such user' });
+  db.prepare('UPDATE users SET plan = ? WHERE id = ?').run(plan, target.id);
+  res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(target.id)) });
+});
+app.post('/api/mod/users/:id/:action', auth, requireRole('moderator'), function (req, res) {
+  const action = req.params.action;
+  if (['ban', 'mute'].indexOf(action) < 0) return res.status(400).json({ error: 'action must be ban or mute' });
+  const target = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
+  if (!target) return res.status(404).json({ error: 'no such user' });
+  if (roleOf(target) === 'admin') return res.status(403).json({ error: 'cannot moderate an admin' });
+  const minutes = Math.max(1, Math.min(60 * 24 * 30, Number(req.body && req.body.minutes) || 60));
+  const until = new Date(Date.now() + minutes * 60000).toISOString();
+  db.prepare(action === 'ban' ? 'UPDATE users SET banned_until = ? WHERE id = ?' : 'UPDATE users SET muted_until = ? WHERE id = ?').run(until, target.id);
+  res.json({ ok: true, action: action, until: until, user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(target.id)) });
+});
+
+/* ---------------- reports ---------------- */
+app.post('/api/reports', auth, function (req, res) {
+  const reason = String((req.body && req.body.reason) || '').trim().slice(0, 60);
+  if (reason.length < 3) return res.status(400).json({ error: 'say what happened (3+ characters)' });
+  const target = req.body && req.body.targetHandle ? db.prepare('SELECT * FROM users WHERE handle_lc = ?').get(String(req.body.targetHandle).toLowerCase()) : null;
+  const id = 'r_' + crypto.randomBytes(6).toString('base64url');
+  db.prepare('INSERT INTO reports (id, reporter_id, target_id, game_id, reason, note, created_at) VALUES (?,?,?,?,?,?,?)')
+    .run(id, req.user.id, target ? target.id : null, (req.body && req.body.gameId) || null, reason, String((req.body && req.body.note) || '').slice(0, 500), now());
+  res.status(201).json({ report: { id: id, status: 'open' } });
+});
+app.get('/api/mod/reports', auth, requireRole('moderator'), function (req, res) {
+  const rows = db.prepare('SELECT * FROM reports ORDER BY created_at DESC LIMIT 100').all();
+  const users = {};
+  db.prepare('SELECT id, handle FROM users').all().forEach(function (u) { users[u.id] = u.handle; });
+  res.json({ reports: rows.map(function (r) {
+    return { id: r.id, reporter: users[r.reporter_id] || r.reporter_id, target: users[r.target_id] || null,
+             gameId: r.game_id, reason: r.reason, note: r.note, status: r.status, createdAt: r.created_at };
+  }) });
+});
+app.post('/api/mod/reports/:id/review', auth, requireRole('moderator'), function (req, res) {
+  const action = String((req.body && req.body.action) || '');
+  if (['dismiss', 'action'].indexOf(action) < 0) return res.status(400).json({ error: 'action must be dismiss or action' });
+  const r = db.prepare('SELECT * FROM reports WHERE id = ?').get(req.params.id);
+  if (!r) return res.status(404).json({ error: 'no such report' });
+  db.prepare('UPDATE reports SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?')
+    .run(action === 'dismiss' ? 'dismissed' : 'actioned', req.user.id, now(), r.id);
+  res.json({ ok: true, status: action === 'dismiss' ? 'dismissed' : 'actioned' });
+});
+
+/* ---------------- puzzles ---------------- */
+app.get('/api/puzzles/next', auth, function (req, res) {
+  const limits = PLAN_LIMITS[planOf(req.user)];
+  if (usageToday('puzzle_attempts', req.user.id) >= limits.puzzlesPerDay) {
+    return res.status(402).json({ error: 'daily puzzle limit reached on the Free tier', plan: planOf(req.user), limit: limits.puzzlesPerDay });
+  }
+  const p = puzzles.nextPuzzle(req.user);
+  if (!p) {
+    puzzles.ensureStock(20).catch(function () {});
+    return res.status(409).json({ error: 'no puzzles ready yet, generating', user: publicUser(req.user) });
+  }
+  res.json({ puzzle: puzzles.publicPuzzle(p), user: publicUser(req.user) });
+});
+app.post('/api/puzzles/:id/solve', auth, function (req, res) {
+  const limits = PLAN_LIMITS[planOf(req.user)];
+  if (usageToday('puzzle_attempts', req.user.id) >= limits.puzzlesPerDay) {
+    return res.status(402).json({ error: 'daily puzzle limit reached on the Free tier' });
+  }
+  const out = puzzles.submit(req.user, req.params.id, req.body && req.body.uci);
+  if (out.error) return res.status(400).json(out);
+  res.json(out);
+});
+app.get('/api/puzzles/stats', auth, function (req, res) {
+  const solved = db.prepare('SELECT COUNT(*) c FROM puzzle_attempts WHERE user_id = ? AND solved = 1').get(req.user.id).c;
+  const tried = db.prepare('SELECT COUNT(*) c FROM puzzle_attempts WHERE user_id = ?').get(req.user.id).c;
+  const total = db.prepare('SELECT COUNT(*) c FROM puzzles').get().c;
+  res.json({ solved: solved, tried: tried, available: total, rating: req.user.puzzle_rating || 1200 });
+});
+
+/* ---------------- social ---------------- */
+app.get('/api/players/:handle', auth, function (req, res) {
+  const u = db.prepare('SELECT * FROM users WHERE handle_lc = ?').get(String(req.params.handle).toLowerCase());
+  if (!u) return res.status(404).json({ error: 'no such player' });
+  const list = db.prepare("SELECT * FROM games WHERE status = 'finished' AND (white_id = ? OR black_id = ?) ORDER BY ended_at DESC LIMIT 100").all(u.id, u.id);
+  const asWhite = { w: 0, l: 0, d: 0 }, asBlack = { w: 0, l: 0, d: 0 };
+  list.forEach(function (g) {
+    const isWhite = g.white_id === u.id;
+    const bucket = isWhite ? asWhite : asBlack;
+    if (g.result === '1/2-1/2') bucket.d++;
+    else if ((g.result === '1-0') === isWhite) bucket.w++;
+    else bucket.l++;
+  });
+  const history = db.prepare('SELECT before, after, delta, at FROM rating_history WHERE user_id = ? ORDER BY id DESC LIMIT 30').all(u.id);
+  const followers = db.prepare('SELECT COUNT(*) c FROM follows WHERE followee_id = ?').get(u.id).c;
+  const following = db.prepare('SELECT COUNT(*) c FROM follows WHERE follower_id = ?').get(u.id).c;
+  res.json({ player: publicUser(u), stats: { asWhite: asWhite, asBlack: asBlack, games: list.length },
+             history: history, followers: followers, following: following });
+});
+app.post('/api/follow/:handle', auth, function (req, res) {
+  const u = db.prepare('SELECT * FROM users WHERE handle_lc = ?').get(String(req.params.handle).toLowerCase());
+  if (!u) return res.status(404).json({ error: 'no such player' });
+  if (u.id === req.user.id) return res.status(400).json({ error: 'you cannot follow yourself' });
+  db.prepare('INSERT OR IGNORE INTO follows (follower_id, followee_id, created_at) VALUES (?,?,?)').run(req.user.id, u.id, now());
+  res.json({ ok: true, following: true });
+});
+app.delete('/api/follow/:handle', auth, function (req, res) {
+  const u = db.prepare('SELECT * FROM users WHERE handle_lc = ?').get(String(req.params.handle).toLowerCase());
+  if (!u) return res.status(404).json({ error: 'no such player' });
+  db.prepare('DELETE FROM follows WHERE follower_id = ? AND followee_id = ?').run(req.user.id, u.id);
+  res.json({ ok: true, following: false });
+});
+app.get('/api/following', auth, function (req, res) {
+  const rows = db.prepare('SELECT u.id, u.handle, u.rating FROM follows f JOIN users u ON u.id = f.followee_id WHERE f.follower_id = ?').all(req.user.id);
+  res.json({ following: rows });
+});
+app.get('/api/leaderboard', auth, function (req, res) {
+  const rows = db.prepare('SELECT handle, rating, rated_games FROM users WHERE rated_games > 0 ORDER BY rating DESC LIMIT 25').all();
+  res.json({ leaders: rows });
+});
+
+/* ---------------- per-game analysis, plan gated ---------------- */
+app.post('/api/games/:id/analyse', auth, function (req, res) {
+  const g = games.row(req.params.id);
+  if (!g) return res.status(404).json({ error: 'no such game' });
+  if (g.white_id !== req.user.id && g.black_id !== req.user.id) return res.status(403).json({ error: 'not your game' });
+  const limits = PLAN_LIMITS[planOf(req.user)];
+  if (usageToday('analysis_jobs', req.user.id, 'created_at') >= limits.analysesPerDay) {
+    return res.status(402).json({ error: 'daily analysis limit reached on the Free tier', plan: planOf(req.user), limit: limits.analysesPerDay });
+  }
+  const id = 'a_' + crypto.randomBytes(6).toString('base64url');
+  db.prepare('INSERT INTO analysis_jobs (id, game_id, user_id, status, created_at) VALUES (?,?,?,?,?)').run(id, g.id, req.user.id, 'running', now());
+  analysis.analyseGame(g.id).then(function (rep) {
+    db.prepare('UPDATE analysis_jobs SET status = ?, result = ? WHERE id = ?').run('done', JSON.stringify(rep || {}), id);
+  }).catch(function (e) {
+    db.prepare('UPDATE analysis_jobs SET status = ?, result = ? WHERE id = ?').run('failed', JSON.stringify({ error: e.message }), id);
+  });
+  res.status(202).json({ job: { id: id, status: 'running' } });
+});
+app.get('/api/analysis/:id', auth, function (req, res) {
+  const j = db.prepare('SELECT * FROM analysis_jobs WHERE id = ?').get(req.params.id);
+  if (!j) return res.status(404).json({ error: 'no such job' });
+  if (j.user_id !== req.user.id && ROLE_RANK[roleOf(req.user)] < ROLE_RANK.moderator) return res.status(403).json({ error: 'not your analysis' });
+  res.json({ job: { id: j.id, status: j.status, result: j.result ? JSON.parse(j.result) : null } });
 });
 
 /* ---------------- games over HTTP ---------------- */
@@ -103,6 +403,28 @@ app.post('/api/games', auth, function (req, res) {
   const g = games.createGame({ whiteId: req.user.id, mode: 'online', clockMs: req.body && req.body.clockMs, incrementMs: req.body && req.body.incrementMs });
   res.status(201).json({ game: g });
 });
+/* The archive: every finished game this account played, newest first. */
+app.get('/api/games/mine', auth, function (req, res) {
+  const rows = db.prepare("SELECT * FROM games WHERE (white_id = ? OR black_id = ?) AND status = 'finished' ORDER BY ended_at DESC LIMIT 60").all(req.user.id, req.user.id);
+  const out = rows.map(function (g) {
+    const pub = games.publicGame(g);
+    const iAmWhite = g.white_id === req.user.id;
+    let result = 'draw';
+    if (g.result === '1-0') result = iAmWhite ? 'won' : 'lost';
+    else if (g.result === '0-1') result = iAmWhite ? 'lost' : 'won';
+    const oppId = iAmWhite ? g.black_id : g.white_id;
+    const opp = oppId ? db.prepare('SELECT handle, rating FROM users WHERE id = ?').get(oppId) : null;
+    return {
+      id: g.id, result: result, color: iAmWhite ? 'white' : 'black',
+      opponent: opp ? opp.handle : (g.mode === 'bot' ? 'bot' : 'unknown'),
+      opponentRating: opp ? opp.rating : null,
+      moves: (JSON.parse(g.moves || '[]') || []).length,
+      reason: g.result_reason, mode: g.mode, endedAt: g.ended_at, rated: !!g.rated
+    };
+  });
+  res.json({ games: out });
+});
+
 app.get('/api/games/open', auth, function (req, res) {
   const rows = db.prepare("SELECT * FROM games WHERE status = 'waiting' ORDER BY started_at DESC LIMIT 50").all();
   res.json({ games: rows.map(games.publicGame) });
@@ -263,8 +585,9 @@ app.post('/api/tournaments', auth, function (req, res) {
     clockMs: Math.max(30000, Math.min(1800000, Number(req.body && req.body.clockMs) || 180000)),
     inc: Math.max(0, Math.min(60000, Number(req.body && req.body.incrementMs) || 2000))
   };
+  const format = (req.body && req.body.format) === 'swiss' ? 'swiss' : 'arena';
   db.prepare(`INSERT INTO tournaments (id, name, created_by, format, duration_min, starts_at, status, clock_ms, increment_ms, created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?)`).run(t.id, t.name, t.createdBy, 'arena', t.durationMin, t.startsAt, t.status, t.clockMs, t.inc, now());
+    VALUES (?,?,?,?,?,?,?,?,?,?)`).run(t.id, t.name, t.createdBy, format, t.durationMin, t.startsAt, t.status, t.clockMs, t.inc, now());
   db.prepare('INSERT INTO tournament_entries (tournament_id, user_id, joined_at) VALUES (?,?,?)').run(t.id, req.user.id, now());
   broadcastLobby();
   res.status(201).json({ tournament: tournamentView(db.prepare('SELECT * FROM tournaments WHERE id = ?').get(t.id)) });
@@ -290,15 +613,39 @@ app.post('/api/tournaments/:id/pair', auth, function (req, res) {
   if (!t) return res.status(404).json({ error: 'no such tournament' });
   const me = db.prepare('SELECT * FROM tournament_entries WHERE tournament_id = ? AND user_id = ?').get(t.id, req.user.id);
   if (!me) return res.status(400).json({ error: 'join the tournament first' });
-  const others = db.prepare('SELECT * FROM tournament_entries WHERE tournament_id = ? AND user_id != ? ORDER BY score DESC').all(t.id, req.user.id);
-  if (!others.length) return res.status(409).json({ error: 'nobody else has joined yet' });
-  const opponent = others[0];
-  const game = games.createGame({ whiteId: opponent.user_id, blackId: req.user.id, mode: 'online', clockMs: t.clock_ms, incrementMs: t.increment_ms, tournamentId: t.id });
+  const entries = db.prepare('SELECT * FROM tournament_entries WHERE tournament_id = ? ORDER BY score DESC, played ASC').all(t.id);
+  if (entries.length < 2) return res.status(409).json({ error: 'nobody else has joined yet' });
+
+  /* Swiss: pair by score, best half against second half, never the same opponent
+     twice. Arena: simply the strongest entry who is not you. */
+  let opponent = null;
+  if (t.format === 'swiss') {
+    const played = db.prepare('SELECT white_id, black_id FROM games WHERE tournament_id = ?').all(t.id);
+    const met = function (a, b) {
+      return played.some(function (g) { return (g.white_id === a && g.black_id === b) || (g.white_id === b && g.black_id === a); });
+    };
+    const half = Math.ceil(entries.length / 2);
+    const mine = entries.findIndex(function (e) { return e.user_id === req.user.id; });
+    const sameHalf = mine < half ? entries.slice(half) : entries.slice(0, half);
+    const otherHalf = mine < half ? entries.slice(0, half) : entries.slice(half);
+    opponent = sameHalf.filter(function (e) { return e.user_id !== req.user.id && !met(req.user.id, e.user_id); })[0]
+      || otherHalf.filter(function (e) { return e.user_id !== req.user.id && !met(req.user.id, e.user_id); })[0]
+      || null;
+    if (!opponent) return res.status(409).json({ error: 'everyone here has already played you. Wait for the next round.' });
+  } else {
+    opponent = entries.filter(function (e) { return e.user_id !== req.user.id; })[0];
+  }
+  const whiteFirst = (entries.indexOf(me) % 2) === 0;
+  const game = games.createGame({
+    whiteId: whiteFirst ? req.user.id : opponent.user_id,
+    blackId: whiteFirst ? opponent.user_id : req.user.id,
+    mode: 'online', clockMs: t.clock_ms, incrementMs: t.increment_ms, tournamentId: t.id
+  });
   [opponent.user_id, req.user.id].forEach(function (uid) {
     const ws = online.get(uid);
     if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'matched', game: game }));
   });
-  res.json({ game: game });
+  res.json({ game: game, format: t.format });
 });
 
 /* ---------------- websocket ---------------- */
@@ -307,6 +654,18 @@ const wss = new WebSocketServer({ server, path: '/ws' });
 const online = new Map(); /* userId -> ws */
 
 function userFromReq(req) {
+  /* A copy opened from a file has no cookies for this origin, so it passes the
+     session token on the socket URL instead. */
+  try {
+    const q = new URL(req.url, 'http://localhost').searchParams.get('token');
+    if (q) {
+      const s = db.prepare('SELECT * FROM sessions WHERE token = ?').get(q);
+      if (s && s.expires_at >= now()) {
+        const u = db.prepare('SELECT * FROM users WHERE id = ?').get(s.user_id);
+        if (u) return u;
+      }
+    }
+  } catch (e) {}
   const cookie = req.headers.cookie || '';
   const m = cookie.split(';').map(function (c) { return c.trim(); }).find(function (c) { return c.indexOf(SESSION_COOKIE + '=') === 0; });
   if (!m) return null;

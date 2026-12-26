@@ -172,9 +172,9 @@ main{flex:1}
 
 /* players */
 .searchRow{display:flex;gap:8px}
-input[type=text]{flex:1;min-width:0;padding:11px 12px;border-radius:11px;border:1px solid var(--line);
-  background:var(--panel2);color:var(--ivory);font-size:14px;font-family:inherit}
-input[type=text]:focus{outline:none;border-color:var(--lime-line)}
+input[type=text],input[type=email],input[type=password]{flex:1 1 0;min-width:0;width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--ivory);font-size:14px;font-family:inherit;-webkit-text-fill-color:var(--ivory)}
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus{outline:none;border-color:var(--lime-line)}
 .pRow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .pRow:last-child{border-bottom:0}
 .pRow .ttl{font-size:13px;font-weight:700;color:var(--ivory)}
@@ -211,7 +211,7 @@ a{color:var(--lime);text-decoration:none}
 .tabbar button.on .ico{opacity:1}
 
 /* toast */
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--ivory);color:#0f1115;
+.toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--ivory);color:#0f1115;
   padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:200;max-width:88vw;text-align:center}
 .toast[hidden]{display:none}
 
@@ -301,6 +301,87 @@ a{color:var(--lime);text-decoration:none}
   background:var(--lime-soft);border:1px solid var(--lime-line);font-size:12.5px;font-weight:700;color:var(--lime)}
 .queueState[hidden]{display:none}
 .queueState .pulse{width:8px;height:8px;border-radius:50%;background:var(--lime);animation:pulse 1.1s infinite}
+
+/* storage warning + visible failure strip */
+.storageWarn{border:1px solid var(--red);border-radius:11px;padding:9px 11px;margin:12px 0 0;
+  font-size:11.5px;line-height:1.5;color:#ffb4b4;background:rgba(255,80,80,.07)}
+.storageWarn b{color:#ff8d8d}
+.errBar{position:fixed;left:0;right:0;top:0;z-index:900;display:flex;align-items:flex-start;gap:10px;
+  padding:11px 13px;background:#3a1113;border-bottom:1px solid var(--red);color:#ffd0d0;
+  font-size:12.5px;line-height:1.45;font-weight:600}
+.errBar[hidden]{display:none}
+.errBar span{flex:1}
+.errBar button{background:none;border:0;color:#ffd0d0;font-size:19px;line-height:1;padding:0 2px;cursor:pointer}
+.onlineWarn{border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-top:9px;
+  font-size:11.5px;line-height:1.5;color:var(--dim);background:var(--panel2)}
+.searchRow input[type=password],.searchRow input[type=email]{background:var(--panel2);color:var(--ivory);-webkit-text-fill-color:var(--ivory)}
+
+/* sign-in options */
+.authOr{display:flex;align-items:center;gap:10px;margin:14px 0 11px;color:var(--dim);font-size:10.5px;
+  letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+.authOr::before,.authOr::after{content:'';flex:1;height:1px;background:var(--line)}
+.oauthBtn{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:8px;position:relative}
+.oauthBtn .oauthDot{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
+  font-size:11px;font-weight:800;font-style:normal;line-height:1}
+.oauthDot.g{background:#fff;color:#4285f4}
+.oauthDot.f{background:#1877f2;color:#fff}
+.oauthBtn.off{opacity:.55;border-style:dashed;cursor:not-allowed}
+.oauthWhy{font-size:11px;line-height:1.5;color:var(--dim);margin:-2px 0 10px}
+.guestBtn{border-color:var(--lime-line);color:var(--lime);margin-top:2px}
+.guestNote{font-size:11px;line-height:1.5;color:var(--dim);margin-top:8px}
+
+/* lessons */
+.lessonIntro{font-size:12.5px;line-height:1.55;color:var(--dim);margin:2px 0 14px}
+.levelCard{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:10px;overflow:hidden}
+.levelHead{display:flex;align-items:center;gap:11px;padding:13px 14px;cursor:pointer}
+.levelNum{width:30px;height:30px;border-radius:9px;background:#0f1115;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--lime);font-size:13px}
+.levelHead .nm{font-size:14px;font-weight:700}
+.levelHead .bl{font-size:11.5px;color:var(--dim);margin-top:2px}
+.levelBar{margin-left:auto;font-size:11.5px;color:var(--dim);text-align:right;min-width:52px}
+.levelLessons{border-top:1px solid var(--line);padding:6px 8px 10px}
+.lessonRow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer}
+.lessonRow:active{background:var(--panel2)}
+.lessonRow .lname{font-size:13px;font-weight:600}
+.lessonRow .lsub{font-size:11px;color:var(--dim);margin-top:1px}
+.lessonRow .stars{margin-left:auto;font-size:12px;color:var(--lime);letter-spacing:1px}
+.lessonRow .stars .off{color:#2a3038}
+.lessonRow.done .lname{color:var(--lime)}
+.lessonKicker{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);font-weight:800}
+.lessonTitle{font-size:19px;margin:6px 0 8px}
+.lessonConcept{font-size:12.5px;line-height:1.55;color:var(--dim);margin-bottom:12px}
+.taskBox{border:1px solid var(--lime-line);border-radius:12px;padding:11px 12px;background:rgba(198,255,58,.05);margin-bottom:12px}
+.taskPrompt{font-size:13.5px;font-weight:700;line-height:1.4}
+.taskSide{font-size:11px;color:var(--dim);margin-top:4px}
+.lessonFeedback{font-size:12.5px;line-height:1.5;margin:11px 0 4px;min-height:34px}
+.lessonFeedback.good{color:var(--lime)}
+.lessonFeedback.bad{color:#ff8d8d}
+.lessonFeedback .why{color:var(--dim);display:block;margin-top:5px}
+.btnRow.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* plans, archive, analysis, moderator */
+.sel{flex:0 0 auto;padding:10px 8px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--ivory);font-family:inherit;font-size:12.5px}
+.planRow{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:var(--panel2)}
+.planRow.on{border-color:var(--lime-line);background:rgba(198,255,58,.06)}
+.planHead{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13.5px}
+.planList{margin:8px 0 0;padding-left:16px;color:var(--dim);font-size:11.5px;line-height:1.6}
+.arcRow{cursor:pointer}
+.res{width:44px;text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:7px;padding:4px 0}
+.res.w{background:rgba(198,255,58,.15);color:var(--lime)}
+.res.l{background:rgba(255,80,80,.14);color:#ff8d8d}
+.res.d{background:rgba(255,255,255,.08);color:var(--dim)}
+.anSummary{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.anSide{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2)}
+.anSide b{font-size:12px;color:var(--dim);display:block}
+.anSide .acc{font-size:20px;font-weight:800;color:var(--lime);display:block;margin:2px 0}
+.anLine{font-size:10.5px;color:var(--dim);line-height:1.45}
+.anMoves{font-size:12.5px;line-height:1.9;color:var(--dim);max-height:220px;overflow:auto}
+.anMove{padding:1px 3px;border-radius:4px;cursor:pointer}
+.anMove.blunder{color:#ff8d8d;font-weight:700}
+.anMove.mistake{color:#ffb86b;font-weight:700}
+.anMove.inaccuracy{color:#ffe066}
+.anMove.best{color:var(--lime)}
+.modNote{font-size:11.5px;color:var(--dim);line-height:1.5}
 
 .p-wK{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20style%3D'color-scheme%3Alight%20only'%20viewBox%3D'0%200%2045%2045'%3E%3Cg%20fill%3D'none'%20fill-rule%3D'evenodd'%20stroke%3D'%23000'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%3E%3Cpath%20stroke-linejoin%3D'miter'%20d%3D'M22.5%2011.63V6M20%208h5'%2F%3E%3Cpath%20fill%3D'%23fff'%20stroke-linecap%3D'butt'%20stroke-linejoin%3D'miter'%20d%3D'M22.5%2025s4.5-7.5%203-10.5c0%200-1-2.5-3-2.5s-3%202.5-3%202.5c-1.5%203%203%2010.5%203%2010.5'%2F%3E%3Cpath%20fill%3D'%23fff'%20d%3D'M11.5%2037c5.5%203.5%2015.5%203.5%2021%200v-7s9-4.5%206-10.5c-4-6.5-13.5-3.5-16%204V27v-3.5c-3.5-7.5-13-10.5-16-4-3%206%205%2010%205%2010z'%2F%3E%3Cpath%20d%3D'M11.5%2030c5.5-3%2015.5-3%2021%200m-21%203.5c5.5-3%2015.5-3%2021%200m-21%203.5c5.5-3%2015.5-3%2021%200'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .p-wQ{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20style%3D'color-scheme%3Alight%20only'%20width%3D'45'%20height%3D'45'%20viewBox%3D'0%200%2045%2045'%3E%3Cg%20fill%3D'%23fff'%20fill-rule%3D'evenodd'%20stroke%3D'%23000'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%3E%3Cpath%20d%3D'M8%2012a2%202%200%201%201-4%200%202%202%200%201%201%204%200m16.5-4.5a2%202%200%201%201-4%200%202%202%200%201%201%204%200M41%2012a2%202%200%201%201-4%200%202%202%200%201%201%204%200M16%208.5a2%202%200%201%201-4%200%202%202%200%201%201%204%200M33%209a2%202%200%201%201-4%200%202%202%200%201%201%204%200'%2F%3E%3Cpath%20stroke-linecap%3D'butt'%20d%3D'M9%2026c8.5-1.5%2021-1.5%2027%200l2-12-7%2011V11l-5.5%2013.5-3-15-3%2015-5.5-14V25L7%2014z'%2F%3E%3Cpath%20stroke-linecap%3D'butt'%20d%3D'M9%2026c0%202%201.5%202%202.5%204%201%201.5%201%201%20.5%203.5-1.5%201-1.5%202.5-1.5%202.5-1.5%201.5.5%202.5.5%202.5%206.5%201%2016.5%201%2023%200%200%200%201.5-1%200-2.5%200%200%20.5-1.5-1-2.5-.5-2.5-.5-2%20.5-3.5%201-2%202.5-2%202.5-4-8.5-1.5-18.5-1.5-27%200z'%2F%3E%3Cpath%20fill%3D'none'%20d%3D'M11.5%2030c3.5-1%2018.5-1%2022%200M12%2033.5c6-1%2015-1%2021%200'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
@@ -393,8 +474,9 @@ a{color:var(--lime);text-decoration:none}
     </section>
 
     <section class="screen" data-screen="lessons">
-      <div class="secHead"><h2>Lessons</h2><span class="chip dim">Zero to 2000</span></div>
-      <div class="list" id="lessonList"></div>
+      <div class="secHead"><h2>Lessons</h2><span class="chip" id="lessonProgressChip">0 of 0</span></div>
+      <div class="lessonIntro">Eight levels, from moving the pieces to calculation. Every position here is checked by the engine before it ships, and every lesson is solved on the board, not read.</div>
+      <div id="lessonLevels"></div>
     </section>
 
     <section class="screen" data-screen="lesson">
@@ -402,10 +484,16 @@ a{color:var(--lime);text-decoration:none}
       <div class="card">
         <div class="lessonKicker" id="lessonKicker">Lesson</div>
         <h2 class="lessonTitle" id="lessonTitle"></h2>
+        <div class="lessonConcept" id="lessonConcept"></div>
+        <div class="taskBox" id="taskBox">
+          <div class="taskPrompt" id="taskPrompt"></div>
+          <div class="taskSide" id="taskSide"></div>
+        </div>
         <div class="boardWrap" id="lessonBoardWrap"><div class="board" id="lessonBoard"></div></div>
-        <p class="lessonBody" id="lessonBody"></p>
-        <div class="btnRow two">
-          <button class="btn" id="lessonPrev">Back</button>
+        <div class="lessonFeedback" id="lessonFeedback"></div>
+        <div class="btnRow three">
+          <button class="btn" id="lessonHint">Hint</button>
+          <button class="btn" id="lessonRetry">Retry</button>
           <button class="btn primary" id="lessonNext">Next</button>
         </div>
       </div>
@@ -414,6 +502,22 @@ a{color:var(--lime);text-decoration:none}
     <section class="screen" data-screen="players">
       <div class="secHead"><h2>Players</h2><span class="chip" id="lichessState">Lichess</span></div>
       <div class="card" id="profileCard"></div>
+      <div class="card" id="plansCard">
+        <div class="cardHead"><h3>Your plan</h3><span class="chip dim" id="planChip">free</span></div>
+        <div class="list" id="plansList"><div class="dim pad">Sign in on the Online tab to see your plan.</div></div>
+      </div>
+      <div class="card" id="archiveCard">
+        <div class="cardHead"><h3>Game archive</h3><span class="chip dim" id="archiveCount">0</span></div>
+        <div class="list" id="archiveList"><div class="dim pad">Sign in on the Online tab to see your games.</div></div>
+      </div>
+      <div class="card" id="friendsCard">
+        <div class="cardHead"><h3>Following</h3><span class="chip dim" id="followingCount">0</span></div>
+        <div class="list" id="followingList"><div class="dim pad">Sign in to follow players.</div></div>
+      </div>
+      <div class="card" id="leaderCard">
+        <div class="cardHead"><h3>Leaderboard</h3><span class="chip dim">server</span></div>
+        <div class="list" id="leaderList"><div class="dim pad">Sign in to see the leaderboard.</div></div>
+      </div>
       <div class="card">
         <div class="cardHead"><h3>Tournaments</h3><span class="chip dim">Lichess</span></div>
         <div class="list" id="tourList"><div class="dim pad">Loading tournaments...</div></div>
@@ -428,12 +532,7 @@ a{color:var(--lime);text-decoration:none}
         <div class="list" id="tvList"><div class="dim pad">Loading top games...</div></div>
       </div>
       <div class="card">
-        <div class="cardHead"><h3>Connect Lichess</h3><span class="chip dim">later</span></div>
-        <p class="body">Sign in with Lichess to play rated games, join tournaments and post results here. It needs an OAuth token and a server that records and adjudicates games - neither exists in this build yet.</p>
-        <button class="btn" disabled>Coming soon</button>
-      </div>
-      <div class="card">
-        <div class="cardHead"><h3>Your games</h3><span class="chip dim" id="gamesCount">0</span></div>
+        <div class="cardHead"><h3>Your games on this device</h3><span class="chip dim" id="gamesCount">0</span></div>
         <div class="list" id="gamesList"></div>
       </div>
     </section>
@@ -447,11 +546,21 @@ a{color:var(--lime);text-decoration:none}
       </div>
       <div class="card" id="onlineAuth">
         <div class="cardHead"><h3>Sign in</h3><span class="chip dim">server account</span></div>
-        <div class="searchRow"><input id="onHandle" type="text" placeholder="handle" autocomplete="off" autocapitalize="off"><input id="onPass" type="password" placeholder="password"></div>
+        <div class="searchRow"><input id="onHandle" type="email" placeholder="email" autocomplete="email" autocapitalize="off" spellcheck="false"><input id="onPass" type="password" placeholder="password" autocomplete="current-password"></div>
         <div class="btnRow two" style="margin-top:8px"><button class="btn" id="onSignup">Create account</button><button class="btn primary" id="onSignin">Sign in</button></div>
+        <div class="authOr"><span>or</span></div>
+        <button class="btn wide oauthBtn" id="onGoogle"><b class="oauthDot g">G</b> Continue with Google</button>
+        <div class="oauthWhy" id="onGoogleWhy" hidden></div>
+        <button class="btn wide oauthBtn" id="onFacebook"><b class="oauthDot f">f</b> Continue with Facebook</button>
+        <div class="oauthWhy" id="onFacebookWhy" hidden></div>
+        <button class="btn wide guestBtn" id="onGuest">Continue as guest</button>
+        <div class="guestNote">A guest account starts in one tap and can play a person straight away. Add an email later and the same account keeps its rating, its games and its role.</div>
         <div class="authErr" id="onErr"></div>
+        <div class="onlineWarn" id="onServerWarn" hidden></div>
       </div>
       <div class="card" id="onlineMe" hidden></div>
+      <div class="card" id="onlineReportBox" hidden></div>
+      <div class="card" id="onlineClaim" hidden></div>
       <div class="card" id="onlineLobby" hidden>
         <div class="cardHead"><h3>Lobby</h3><span class="chip dim" id="onOnlineCount">0</span></div>
         <div class="btnRow two"><button class="btn primary" id="onQueue">Find a game</button><button class="btn" id="onBot">Play the bot</button></div>
@@ -480,11 +589,19 @@ a{color:var(--lime);text-decoration:none}
       <div class="card" id="onTournaments" hidden>
         <div class="cardHead"><h3>Tournaments</h3><span class="chip dim">arena</span></div>
         <div class="list" id="onTourList"></div>
-        <div class="searchRow" style="margin-top:8px"><input id="tourName" type="text" placeholder="New arena name"><button class="btn" id="tourCreate">Create</button></div>
+        <div class="searchRow" style="margin-top:8px"><input id="tourName" type="text" placeholder="New tournament name"><select id="tourFormat" class="sel"><option value="arena">Arena</option><option value="swiss">Swiss</option></select><button class="btn" id="tourCreate">Create</button></div>
       </div>
     </section>
 
     <section class="screen" data-screen="fair">
+      <div class="card" id="modCard" hidden>
+        <div class="cardHead"><h3>Moderator queue</h3><span class="chip dim" id="modCount">0</span></div>
+        <div class="list" id="modList"></div>
+      </div>
+      <div class="card" id="adminCard" hidden>
+        <div class="cardHead"><h3>Admin</h3><span class="chip dim">roles and plans</span></div>
+        <div class="list" id="adminList"></div>
+      </div>
       <div class="secHead"><h2>Fair play</h2><span class="chip lime">measured, not guessed</span></div>
       <div class="card">
         <h3>What this build measures</h3>
@@ -512,6 +629,26 @@ a{color:var(--lime);text-decoration:none}
       <div class="card">
         <h3>In this build</h3>
         <p class="body">Each finished game gets a report with the numbers, the reasons and an integrity score from 0 to 100. You can export the game plus the report as JSON in a fixed shape, so a server can later replay the moves and recompute everything itself.</p>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="analysis">
+      <div class="secHead"><button class="backBtn" id="analysisBack">&larr; Archive</button><span class="chip" id="analysisChip">analysis</span></div>
+      <div class="card">
+        <div class="cardHead"><h3 id="analysisTitle">Game</h3><span class="chip dim" id="analysisStatus">idle</span></div>
+        <div class="boardWrap" id="analysisBoardWrap"><div class="board" id="analysisBoard"></div></div>
+        <div class="btnRow three" style="margin-top:10px">
+          <button class="btn" id="anStart">&laquo; Start</button>
+          <button class="btn" id="anPrev">Back</button>
+          <button class="btn" id="anNext">Forward</button>
+        </div>
+        <div class="anSummary" id="anSummary"></div>
+        <div class="btnRow" style="margin-top:10px"><button class="btn primary wide" id="anRequest">Request analysis</button></div>
+        <div class="authErr" id="anErr"></div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><h3>Moves</h3><span class="chip dim" id="anMoveCount">0</span></div>
+        <div class="anMoves" id="anMoves"></div>
       </div>
     </section>
 
@@ -549,8 +686,10 @@ a{color:var(--lime);text-decoration:none}
       <button class="btn wide" id="authBack" style="margin-top:8px">Back</button>
       <div class="authErr" id="authErr2"></div>
     </div>
+    <div class="storageWarn" id="authStorageWarn" hidden>Storage is blocked in this browser, so this profile lasts only for this session: it will not survive a reload. Open the app from the hosted link to keep an account.</div>
     <p class="authNote">This is a profile on this device only. It does not sync, cannot be used on another device, and is gone if you clear browser data. There is no password reset, because there is no server to reset it.</p>
-    <button class="btn wide" disabled>Sign in with Lichess — for a real account, later</button>
+    <button class="btn wide" id="authSkip">Play without a profile</button>
+    <div class="guestNote" style="text-align:center">An account that follows you to another device lives in the Online tab: email and password, Google, or one-tap guest.</div>
   </div>
 </div>
 <div id="resultModal" class="modal" hidden>
@@ -2620,15 +2759,75 @@ window.Chess = Chess;
     if (html != null) e.innerHTML = html;
     return e;
   };
-  VC.store = {
-    get: function (k, d) {
-      try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; }
-    },
-    set: function (k, v) {
-      try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
-    },
-    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  /* ---------- storage: real localStorage when the browser allows it,
+     in-memory for this session when it does not (file:// with storage
+     blocked, private modes, storage disabled on Android). Nothing here
+     is allowed to throw: a dead button is worse than a lost profile. ---------- */
+  VC.store = (function () {
+    var mem = {};
+    var persistent = false;
+    var degradeListeners = [];
+    try {
+      var probe = '__vc_probe__';
+      window.localStorage.setItem(probe, '1');
+      persistent = window.localStorage.getItem(probe) === '1';
+      window.localStorage.removeItem(probe);
+    } catch (e) { persistent = false; }
+    function degraded() {
+      if (persistent) {
+        persistent = false;
+        for (var i = 0; i < degradeListeners.length; i++) {
+          try { degradeListeners[i](); } catch (e) {}
+        }
+      }
+    }
+    return {
+      get persistent() { return persistent; },
+      onDegrade: function (fn) { degradeListeners.push(fn); },
+      get: function (k, d) {
+        if (persistent) {
+          try { var v = window.localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) {}
+        }
+        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : d;
+      },
+      set: function (k, v) {
+        mem[k] = v;
+        if (persistent) {
+          try { window.localStorage.setItem(k, JSON.stringify(v)); return true; }
+          catch (e) { degraded(); }
+        }
+        return false;
+      },
+      del: function (k) {
+        delete mem[k];
+        if (persistent) { try { window.localStorage.removeItem(k); } catch (e) { degraded(); } }
+      }
+    };
+  })();
+
+  /* A visible strip for anything that breaks, so the app never just sits there. */
+  VC.showError = function (msg) {
+    var bar = document.getElementById('vcErrBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'vcErrBar';
+      bar.className = 'errBar';
+      bar.innerHTML = '<span id="vcErrText"></span><button id="vcErrClose" aria-label="Dismiss">&times;</button>';
+      document.body.appendChild(bar);
+      bar.querySelector('#vcErrClose').onclick = function () { bar.hidden = true; };
+    }
+    bar.querySelector('#vcErrText').textContent = msg;
+    bar.hidden = false;
   };
+  window.addEventListener('error', function (e) {
+    if (!e || !e.message) return;
+    if (/Script error/i.test(e.message)) return;
+    VC.showError('Something went wrong: ' + e.message + '. Reload the page if the app stops responding.');
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var m = (e && e.reason && (e.reason.message || e.reason)) || 'unknown error';
+    VC.showError('Something went wrong: ' + m + '.');
+  });
   VC.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -2690,7 +2889,15 @@ window.Chess = Chess;
   var PKEY = 'vc.profiles.v1', SKEY = 'vc.session.v1';
 
   function hex(bytes) { var s = ''; for (var i = 0; i < bytes.length; i++) s += ('0' + bytes[i].toString(16)).slice(-2); return s; }
-  function randHex(n) { var a = new Uint8Array(n); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.floor(Math.random() * 256); }); return hex(a); }
+  function randHex(n) {
+    var a = new Uint8Array(n);
+    var filled = false;
+    try {
+      if (window.crypto && window.crypto.getRandomValues) { window.crypto.getRandomValues(a); filled = true; }
+    } catch (e) { filled = false; }
+    if (!filled) { for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+    return hex(a);
+  }
   function hexToBytes(h) { var b = new Uint8Array(h.length / 2); for (var i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16); return b; }
 
   function fallbackHash(salt, pin) {
@@ -3292,44 +3499,1741 @@ window.Chess = Chess;
 
 (function (VC) {
   'use strict';
-  VC.LESSONS = [
-    { id: 'l1', title: 'Piece values', sub: 'What each piece is worth',
-      steps: [
-        { title: 'Piece values', body: '<div class="kv"><span>Pawn</span><b>1</b></div><div class="kv"><span>Knight</span><b>3</b></div><div class="kv"><span>Bishop</span><b>3</b></div><div class="kv"><span>Rook</span><b>5</b></div><div class="kv"><span>Queen</span><b>9</b></div><div class="kv"><span>King</span><b>never traded</b></div>These numbers are a rough currency. They are how you decide whether a trade is good.' },
-        { title: 'Count before you capture', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', body: 'Before every capture, count what leaves the board. If you give a knight (3) and take a rook (5), you are up two. If you give a rook and take a knight, you are down two.' },
-        { title: 'Material decides most games', fen: '4k3/8/8/8/8/8/8/R3K3 w - - 0 1', body: 'A rook is worth five pawns. Win a rook for nothing and you are winning. Trade when you are ahead, avoid trades when you are behind.' }
-      ] },
-    { id: 'l2', title: 'How the pieces move', sub: 'The knight, the queen, the pawn',
-      steps: [
-        { title: 'The knight', fen: '6k1/8/8/8/3N4/8/8/6K1 w - - 0 1', hl: 'd4', body: 'Two squares one way, one square the other, and it jumps over anything in the way. From d4 the knight reaches eight squares - the most it can ever reach.' },
-        { title: 'The queen', fen: '6k1/8/8/8/3Q4/8/8/6K1 w - - 0 1', hl: 'd4', body: 'Rook and bishop in one piece. From d4 the queen covers rows, columns and diagonals in every direction. That reach is why she is worth nine.' },
-        { title: 'The pawn', fen: '6k1/8/8/8/3P4/8/8/6K1 w - - 0 1', hl: 'd4', body: 'One square forward, two from its starting square, and it captures diagonally. A pawn never moves backwards. On the last rank it promotes - usually to a queen.' }
-      ] },
-    { id: 'l3', title: 'Checks and trades', sub: 'Attack the king, win the piece',
-      steps: [
-        { title: 'What a check is', fen: '4k3/8/8/8/8/8/8/4R1K1 b - - 0 1', hl: 'e1', body: 'A check attacks the king. The side in check must answer it: move the king, block the line, or capture the attacker. Here the rook checks along the e-file and there is nothing to block with, so the king must move.' },
-        { title: 'A trade is two captures', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', body: 'You capture, he captures back. That is a trade. Count the material before you start it, and count again after he recaptures - that second count is the one beginners forget.' },
-        { title: 'Free is free', fen: '4k3/8/8/8/8/8/8/R3K3 w - - 0 1', body: 'If a piece can be taken and nothing can take back, take it. Do not look for a clever move when a free piece is sitting there.' }
-      ] },
-    { id: 'l4', title: 'Mate and draws', sub: 'How a game actually ends',
-      steps: [
-        { title: 'Stalemate is a draw', fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', body: 'Black is not in check and has no legal move. That is stalemate, and the game is a draw - even though White is a queen up. Most beginners lose their first won game exactly here.' },
-        { title: 'Mate is the same picture, plus check', fen: '7k/6Q1/6K1/8/8/8/8/8 b - - 0 1', body: 'Now the king is attacked and has no move. Same pieces, same corner, one square different. Check plus no escape is mate; no check and no move is only a draw.' },
-        { title: 'The other draws', body: 'A game is also drawn when neither side can possibly mate, when the same position repeats three times, or when fifty moves pass with no pawn move and no capture. Mate ends the game; a draw splits it.' }
-      ] },
-    { id: 'l5', title: 'Queen mate: the ladder', sub: 'Cut a rank, then walk the king up',
-      steps: [
-        { title: 'The queen cannot do it alone', fen: '6k1/8/5K2/8/8/8/8/7Q w - - 0 1', body: 'A queen alone cannot mate a king who is free to walk. She needs your king to take the escape squares away. Two pieces, one job each.' },
-        { title: 'Stay a knight\'s move away', fen: '8/3Q4/8/4k3/8/8/8/6K1 w - - 0 1', hl: 'd7', body: 'Keep the queen a knight\'s move from the black king. From there she covers a lot of squares and the king can never step on her. Too close and she gets taken; too far and he walks away.' },
-        { title: 'Cut, step, cut', fen: '7k/8/6K1/8/8/8/8/4Q3 w - - 0 1', body: 'The queen takes a rank away. The king steps up. The queen takes the next rank. Each cut shrinks his box by one line until he is on the edge with your king covering the last squares.' }
-      ] },
-    { id: 'l6', title: 'Rook mate', sub: 'The slow mate that always works',
-      steps: [
-        { title: 'Rook cuts, king covers', fen: '6k1/8/6K1/8/8/8/8/R7 w - - 0 1', body: 'Ra8 is mate here because your king on g6 has already taken f7, g7 and h7 away. The rook only has to close the eighth rank.' },
-        { title: 'Keep the rook safe', fen: '8/8/8/4k3/8/8/8/K6R w - - 0 1', body: 'With the king in the middle, keep the rook a knight\'s move away and cut the board in half. He can never grab it, and every move he makes shortens his own box.' },
-        { title: 'The pattern never changes', body: 'Rook mates are slow, but they always work. Push the king to the edge, never let the rook be taken, bring your own king up, and the mate appears.' }
-      ] }
-  ];
+  /* ============================== LESSON ENGINE ==============================
+     A lesson is a set of tasks. A task is a position plus a job. The board takes
+     real input, chess.js rules every move, and the engine-verified answer decides
+     whether it worked. Nothing here plays a canned animation: the move you make
+     is the move that is judged. */
+  var S = VC.S;
+  var KEY = 'vc.lessons.v1';
+
+  var L = {
+    lesson: null, levelId: null, taskIndex: 0, chess: null, board: null,
+    hintStep: 0, mistakes: 0, solvedTasks: 0, busy: false, follow: null
+  };
+  VC.Lesson = L;
+
+  /* ---------- progress: local always, server when signed in ---------- */
+  L.progress = function () { return VC.store.get(KEY, {}); };
+  L.setProgress = function (p) { VC.store.set(KEY, p); if (VC.Lessons && VC.Lessons.sync) VC.Lessons.sync(p); };
+  L.lessonStars = function (id) { var p = L.progress()[id]; return p && p.stars ? p.stars : 0; };
+  L.isDone = function (id) { var p = L.progress()[id]; return !!(p && p.done); };
+  L.counts = function () {
+    var total = 0, done = 0, stars = 0;
+    VC.CURRICULUM.forEach(function (lv) {
+      lv.lessons.forEach(function (ls) {
+        total++;
+        var p = L.progress()[ls.id];
+        if (p && p.done) { done++; stars += p.stars || 1; }
+      });
+    });
+    return { total: total, done: done, stars: stars };
+  };
+  L.levelCounts = function (level) {
+    var done = 0, stars = 0;
+    level.lessons.forEach(function (ls) {
+      var p = L.progress()[ls.id];
+      if (p && p.done) { done++; stars += p.stars || 1; }
+    });
+    return { done: done, total: level.lessons.length, stars: stars, max: level.lessons.length * 3 };
+  };
+  L.find = function (lessonId) {
+    for (var i = 0; i < VC.CURRICULUM.length; i++) {
+      var lv = VC.CURRICULUM[i];
+      for (var j = 0; j < lv.lessons.length; j++) if (lv.lessons[j].id === lessonId) return { level: lv, lesson: lv.lessons[j] };
+    }
+    return null;
+  };
+
+  /* ---------- running a lesson ---------- */
+  L.start = function (lessonId) {
+    var found = L.find(lessonId);
+    if (!found) return false;
+    L.lesson = found.lesson;
+    L.levelId = found.level.id;
+    L.taskIndex = 0;
+    L.mistakes = 0;
+    L.solvedTasks = 0;
+    L.hintStep = 0;
+    L.follow = null;
+    L.busy = false;
+    loadTask();
+    return true;
+  };
+
+  function currentTask() {
+    if (!L.lesson) return null;
+    var t = L.lesson.tasks[L.taskIndex];
+    if (!t) return null;
+    return L.follow || t;
+  }
+
+  function loadTask() {
+    var task = currentTask();
+    if (!task) return;
+    L.chess = new Chess(task.fen);
+    L.hintStep = 0;
+    L.busy = false;
+    if (L.board) {
+      L.board.setChess(L.chess);
+      L.board.setLocked(false);
+      L.board.setLastMove(null, null);
+    }
+    L.renderTask();
+  }
+
+  L.renderTask = function () {
+    var task = currentTask();
+    if (!task) return;
+    var $ = VC.$;
+    var total = L.lesson.tasks.length;
+    $('#lessonStep').textContent = (L.taskIndex + 1) + ' / ' + total;
+    $('#lessonKicker').textContent = 'Level ' + L.levelId + ' · lesson ' + L.lesson.id;
+    $('#lessonTitle').textContent = L.lesson.title;
+    $('#lessonConcept').textContent = L.lesson.concept || '';
+    $('#taskPrompt').textContent = task.prompt;
+    $('#taskSide').textContent = 'You play ' + (L.chess.turn() === 'w' ? 'White' : 'Black') + '. Drag a piece or tap two squares.';
+    var fb = $('#lessonFeedback');
+    fb.className = 'lessonFeedback';
+    fb.innerHTML = L.hintStep ? '' : 'Your move.';
+    $('#lessonHint').textContent = L.hintStep ? ('Hint ' + (L.hintStep) + '/' + task.hints.length) : 'Hint';
+    $('#lessonNext').textContent = (L.taskIndex >= total - 1 && !L.follow) ? 'Finish' : 'Next';
+    $('#lessonRetry').hidden = false;
+  };
+
+  function sameMove(made, expectUci) {
+    return (made.from + made.to + (made.promotion || '')) === expectUci;
+  }
+
+  function judge(task, made) {
+    if (task.kind === 'mate') return L.chess.in_checkmate();
+    if (task.kind === 'san') return made.san.replace(/[+#]$/, '') === String(task.expect).replace(/[+#]$/, '');
+    return sameMove(made, task.expect);
+  }
+
+  L.onMove = function (made) {
+    var task = currentTask();
+    if (!task || L.busy) return;
+    var fb = VC.$('#lessonFeedback');
+    if (judge(task, made)) {
+      L.busy = true;
+      L.solvedTasks++;
+      fb.className = 'lessonFeedback good';
+      fb.innerHTML = 'Correct. ' + made.san + '<span class="why">' + VC.esc(task.why || '') + '</span>';
+      L.board.setLocked(true);
+      if (task.replies && task.replies.length) {
+        setTimeout(function () {
+          task.replies.forEach(function (r) {
+            try { L.chess.move(r); } catch (e) {}
+          });
+          L.board.setChess(L.chess);
+          L.board.setLocked(true);
+          if (task.follow) {
+            L.follow = task.follow;
+            setTimeout(function () { L.follow = task.follow; loadFollow(); }, 500);
+          } else {
+            L.busy = false;
+          }
+        }, 650);
+      } else if (task.follow) {
+        setTimeout(function () { loadFollow(); }, 650);
+      } else {
+        L.busy = false;
+      }
+      return;
+    }
+    /* wrong: put the piece back and say why */
+    try { L.chess.undo(); } catch (e) {}
+    L.mistakes++;
+    L.board.setChess(L.chess);
+    L.board.setLocked(false);
+    var custom = task.wrong && task.wrong[made.from + made.to];
+    fb.className = 'lessonFeedback bad';
+    fb.innerHTML = VC.esc(custom || ('That move is legal, but it does not do the job here. ' + (task.kind === 'mate' ? 'Look for a check that leaves the king no square.' : 'Read the task again and look for a forcing move.')));
+  };
+
+  function loadFollow() {
+    var task = currentTask();
+    L.chess = new Chess(task.fen);
+    L.hintStep = 0;
+    L.busy = false;
+    if (L.board) { L.board.setChess(L.chess); L.board.setLocked(false); }
+    L.renderTask();
+  }
+
+  L.hint = function () {
+    var task = currentTask();
+    if (!task) return;
+    if (L.hintStep < task.hints.length) L.hintStep++;
+    var fb = VC.$('#lessonFeedback');
+    fb.className = 'lessonFeedback';
+    fb.textContent = task.hints[Math.min(L.hintStep, task.hints.length) - 1];
+    if (L.hintStep >= task.hints.length) {
+      var uci = task.solutionUci;
+      L.board.setHint(uci.slice(0, 2), uci.slice(2, 4));
+    }
+    VC.$('#lessonHint').textContent = 'Hint ' + L.hintStep + '/' + task.hints.length;
+  };
+
+  L.retry = function () {
+    L.follow = null;
+    L.chess = new Chess(currentTask().fen);
+    L.hintStep = 0;
+    L.busy = false;
+    L.board.setChess(L.chess);
+    L.board.setLocked(false);
+    L.renderTask();
+  };
+
+  L.next = function () {
+    if (!L.lesson) return 'lessons';
+    var total = L.lesson.tasks.length;
+    L.follow = null;
+    if (L.taskIndex >= total - 1) {
+      return finish() ? 'done' : 'lesson';
+    }
+    L.taskIndex++;
+    L.mistakes = Math.max(0, L.mistakes);
+    loadTask();
+    return 'lesson';
+  };
+
+  function finish() {
+    var stars = 3;
+    if (L.mistakes > 0) stars--;
+    if (L.hintStep > 0) stars--;
+    stars = VC.clamp(stars, 1, 3);
+    var p = L.progress();
+    var prev = p[L.lesson.id];
+    if (!prev || (prev.stars || 0) < stars) {
+      p[L.lesson.id] = { done: true, stars: stars, at: new Date().toISOString(), tasks: L.lesson.tasks.length };
+      L.setProgress(p);
+    } else if (!prev.done) {
+      prev.done = true;
+      p[L.lesson.id] = prev;
+      L.setProgress(p);
+    }
+    var fb = VC.$('#lessonFeedback');
+    fb.className = 'lessonFeedback good';
+    fb.innerHTML = 'Lesson complete: ' + '★★★'.slice(0, stars) + '★★★'.slice(0, 0) +
+      '<span class="why">' + (stars === 3 ? 'Every task solved with no hint.' : stars === 2 ? 'Solved. Use no hints next time for three stars.' : 'Solved with a hint or a wrong move. Try it again clean for more stars.') + '</span>';
+    VC.toast('Lesson complete');
+    return true;
+  }
+
+  L.attachBoard = function (rootEl) {
+    if (L.board) return L.board;
+    L.board = new VC.Board(rootEl, {
+      chess: L.chess || new Chess(),
+      interactive: true,
+      onMove: function (made) { L.onMove(made); }
+    });
+    return L.board;
+  };
+})(window.VC);
+
+
+window.VC = window.VC || {};
+(function (VC) {
+  'use strict';
+  /* Verified curriculum: every position is legal, every expected move does what
+     the lesson says, and every mate task has exactly one answer. Built and
+     checked by tools/build-curriculum.mjs, not written by hand into the app. */
+  VC.CURRICULUM = [
+ {
+  "id": 1,
+  "name": "The pieces",
+  "blurb": "How each piece moves, and the three special moves.",
+  "lessons": [
+   {
+    "id": "L1-1",
+    "title": "The rook",
+    "concept": "A rook moves any number of squares along a rank or a file, and never through another piece.",
+    "tasks": [
+     {
+      "fen": "7k/8/8/8/8/8/8/R6K w - - 0 1",
+      "side": "w",
+      "prompt": "Slide the rook along the first rank to d1.",
+      "kind": "uci",
+      "expect": "a1d1",
+      "solution": "Rd1",
+      "solutionUci": "a1d1",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The rook travels in a straight line and nothing stood in the way.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on a1.",
+       "Play Rd1."
+      ],
+      "level": 1
+     },
+     {
+      "fen": "7k/8/8/8/8/8/8/R6K w - - 0 1",
+      "side": "w",
+      "prompt": "Now give check: take the rook up to a8.",
+      "kind": "uci",
+      "expect": "a1a8",
+      "solution": "Ra8+",
+      "solutionUci": "a1a8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Same piece, the other direction. The rook checks along the file.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on a1.",
+       "Play Ra8+."
+      ],
+      "level": 1
+     }
+    ]
+   },
+   {
+    "id": "L1-2",
+    "title": "The bishop",
+    "concept": "A bishop stays on its own colour for the whole game and moves diagonally.",
+    "tasks": [
+     {
+      "fen": "7k/8/8/8/8/8/8/2B4K w - - 0 1",
+      "side": "w",
+      "prompt": "Send the bishop to the long diagonal: play it to g5.",
+      "kind": "uci",
+      "expect": "c1g5",
+      "solution": "Bg5",
+      "solutionUci": "c1g5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "c1 to g5 is one diagonal, so the bishop travels it in a single move.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on c1.",
+       "Play Bg5."
+      ],
+      "level": 1
+     },
+     {
+      "fen": "7k/8/8/8/8/8/8/2B4K w - - 0 1",
+      "side": "w",
+      "prompt": "A bishop can never leave its colour. Play it to a3.",
+      "kind": "uci",
+      "expect": "c1a3",
+      "solution": "Ba3",
+      "solutionUci": "c1a3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "c1 and a3 are both dark squares. That is the only kind of square this bishop will ever see.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on c1.",
+       "Play Ba3."
+      ],
+      "level": 1
+     }
+    ]
+   },
+   {
+    "id": "L1-3",
+    "title": "The knight",
+    "concept": "Two squares one way, one square the other. The only piece that jumps.",
+    "tasks": [
+     {
+      "fen": "7k/8/8/8/8/8/8/1N5K w - - 0 1",
+      "side": "w",
+      "prompt": "Develop the knight to c3.",
+      "kind": "uci",
+      "expect": "b1c3",
+      "solution": "Nc3",
+      "solutionUci": "b1c3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "One across, two up. The knight lands on c3.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white knight on b1.",
+       "Play Nc3."
+      ],
+      "level": 1
+     },
+     {
+      "fen": "7k/8/8/8/3p4/5N2/8/7K w - - 0 1",
+      "side": "w",
+      "prompt": "The pawn on d4 is loose. Take it with the knight.",
+      "kind": "uci",
+      "expect": "f3d4",
+      "solution": "Nxd4",
+      "solutionUci": "f3d4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "f3 to d4 is a knight move, and the pawn had nothing defending it.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white knight on f3.",
+       "Play Nxd4."
+      ],
+      "level": 1
+     }
+    ]
+   },
+   {
+    "id": "L1-4",
+    "title": "The queen",
+    "concept": "Rook and bishop in one piece: the most powerful piece on the board.",
+    "tasks": [
+     {
+      "fen": "7k/8/8/8/8/8/8/3Q3K w - - 0 1",
+      "side": "w",
+      "prompt": "Play the queen out to h5.",
+      "kind": "uci",
+      "expect": "d1h5",
+      "solution": "Qh5+",
+      "solutionUci": "d1h5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "A diagonal for the queen. She reaches h5 and eyes the h-file.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white queen on d1.",
+       "Play Qh5+."
+      ],
+      "level": 1
+     },
+     {
+      "fen": "7k/8/8/8/8/8/8/3Q3K w - - 0 1",
+      "side": "w",
+      "prompt": "Now play her straight up the board to d8.",
+      "kind": "uci",
+      "expect": "d1d8",
+      "solution": "Qd8+",
+      "solutionUci": "d1d8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The same piece, the other direction: a file, not a diagonal.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white queen on d1.",
+       "Play Qd8+."
+      ],
+      "level": 1
+     }
+    ]
+   },
+   {
+    "id": "L1-5",
+    "title": "The pawn",
+    "concept": "One square forward, two from home, captures diagonally, never backwards.",
+    "tasks": [
+     {
+      "fen": "7k/8/8/8/8/8/4P3/7K w - - 0 1",
+      "side": "w",
+      "prompt": "Take the pawn two squares forward from its home square.",
+      "kind": "uci",
+      "expect": "e2e4",
+      "solution": "e4",
+      "solutionUci": "e2e4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Only a pawn that has never moved may jump two squares.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on e2.",
+       "Play e4."
+      ],
+      "level": 1
+     },
+     {
+      "fen": "7k/8/8/8/3p4/4P3/8/7K w - - 0 1",
+      "side": "w",
+      "prompt": "Capture the pawn on d4.",
+      "kind": "uci",
+      "expect": "e3d4",
+      "solution": "exd4",
+      "solutionUci": "e3d4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "A pawn captures one square diagonally forward. That is the only way it ever takes.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on e3.",
+       "Play exd4."
+      ],
+      "level": 1
+     }
+    ]
+   },
+   {
+    "id": "L1-6",
+    "title": "Castling, en passant, promotion",
+    "concept": "The three moves that surprise beginners.",
+    "tasks": [
+     {
+      "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Castle short. One move, king and rook together.",
+      "kind": "san",
+      "expect": "O-O",
+      "solution": "O-O",
+      "solutionUci": "e1g1",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The king goes two squares towards the rook and the rook jumps over it. It is the only move where two pieces move at once.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white king on e1.",
+       "Play O-O."
+      ],
+      "level": 1
+     },
+     {
+      "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+      "side": "w",
+      "prompt": "The black pawn just ran past your pawn. Capture it en passant.",
+      "kind": "uci",
+      "expect": "e5d6",
+      "solution": "exd6",
+      "solutionUci": "e5d6",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "You take the pawn as if it had only moved one square. It only works on the very next move.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on e5.",
+       "Play exd6."
+      ],
+      "level": 1
+     },
+     {
+      "fen": "7k/4P3/8/8/8/8/8/4K3 w - - 0 1",
+      "side": "w",
+      "prompt": "Promote the pawn, and make it a queen.",
+      "kind": "uci",
+      "expect": "e7e8q",
+      "solution": "e8=Q+",
+      "solutionUci": "e7e8q",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Reaching the last rank turns the pawn into any piece you like. Almost always choose a queen.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on e7.",
+       "Play e8=Q+."
+      ],
+      "level": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "name": "Checkmate",
+  "blurb": "The pictures that end a game.",
+  "lessons": [
+   {
+    "id": "L2-1",
+    "title": "Check, mate, stalemate",
+    "concept": "Check attacks the king. Mate is check with no answer. Stalemate is no check and no move: a draw.",
+    "tasks": [
+     {
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+      "side": "w",
+      "prompt": "Mate on the back rank.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Re8#",
+      "solutionUci": "e1e8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The king is behind his own pawns. The rook takes the eighth rank and there is nowhere to go.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white rook on e1.",
+       "Play Re8#."
+      ],
+      "level": 2
+     },
+     {
+      "fen": "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1",
+      "side": "w",
+      "prompt": "Mate in one, without touching the king.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Qf8#",
+      "solutionUci": "f1f8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The queen takes the eighth rank. The king has nothing behind him: it is mate.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white queen on f1.",
+       "Play Qf8#."
+      ],
+      "level": 2
+     }
+    ]
+   },
+   {
+    "id": "L2-2",
+    "title": "Queen and king mate",
+    "concept": "The queen cannot mate alone. Your king takes the escape squares, the queen delivers.",
+    "tasks": [
+     {
+      "fen": "7k/8/6K1/8/8/8/8/1Q6 w - - 0 1",
+      "side": "w",
+      "prompt": "Mate in one with the queen.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Qb8#",
+      "solutionUci": "b1b8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The queen takes the eighth rank from b1. Your king covers g7 and h7, so there is no escape.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white queen on b1.",
+       "Play Qb8#."
+      ],
+      "level": 2
+     },
+     {
+      "fen": "6k1/8/6K1/8/8/8/8/7Q w - - 0 1",
+      "side": "w",
+      "prompt": "Mate in one again.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Qa8#",
+      "solutionUci": "h1a8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Qh7 is mate because the king on g6 guards h7 and covers g7, h8 and g8.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white queen on h1.",
+       "Play Qa8#."
+      ],
+      "level": 2
+     }
+    ]
+   },
+   {
+    "id": "L2-3",
+    "title": "Rook and king mate",
+    "concept": "The rook cuts the board. The king does the walking.",
+    "tasks": [
+     {
+      "fen": "7k/8/6K1/8/8/8/8/R7 w - - 0 1",
+      "side": "w",
+      "prompt": "Mate in one with the rook.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Ra8#",
+      "solutionUci": "a1a8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Ra8 cuts the eighth rank and your king already covers g7 and h7.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white rook on a1.",
+       "Play Ra8#."
+      ],
+      "level": 2
+     },
+     {
+      "fen": "7k/R7/8/8/8/8/8/1R5K w - - 0 1",
+      "side": "w",
+      "prompt": "The ladder: mate in one.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Rb8#",
+      "solutionUci": "b1b8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "One rook holds the seventh rank, the other takes the eighth. This ladder works from anywhere.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white rook on b1.",
+       "Play Rb8#."
+      ],
+      "level": 2
+     }
+    ]
+   },
+   {
+    "id": "L2-4",
+    "title": "Smothered mate",
+    "concept": "A king boxed in by his own pieces can be mated by a single knight.",
+    "tasks": [
+     {
+      "fen": "6rk/6pp/8/6N1/8/8/8/7K w - - 0 1",
+      "side": "w",
+      "prompt": "Mate in one with the knight.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Nf7#",
+      "solutionUci": "g5f7",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Nf7 is check, the king cannot move because his own rook and pawns fill every square, and nothing can capture the knight.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white knight on g5.",
+       "Play Nf7#."
+      ],
+      "level": 2
+     }
+    ]
+   },
+   {
+    "id": "L2-5",
+    "title": "Look at checks first",
+    "concept": "Most mates are found by looking at every check before anything else. A back rank with his own pawns in front of the king is the commonest mate in chess.",
+    "tasks": [
+     {
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1",
+      "side": "w",
+      "prompt": "Mate in one. The king is trapped by his own pawns.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Rb8#",
+      "solutionUci": "b1b8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Rb8 is mate: the eighth rank is empty, the king has no square and nothing can block.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white rook on b1.",
+       "Play Rb8#."
+      ],
+      "level": 2
+     },
+     {
+      "fen": "7k/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+      "side": "w",
+      "prompt": "Same idea from the other side. Mate in one.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Ra8#",
+      "solutionUci": "a1a8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Ra8 does exactly the same job from the a-file. The file does not matter, the rank does.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white rook on a1.",
+       "Play Ra8#."
+      ],
+      "level": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "name": "Tactics",
+  "blurb": "Forks, pins, skewers, discovered attacks.",
+  "lessons": [
+   {
+    "id": "L3-1",
+    "title": "The fork",
+    "concept": "One move, two targets. The knight is the best forker because nothing it attacks can attack it back.",
+    "tasks": [
+     {
+      "fen": "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
+      "side": "w",
+      "prompt": "Fork the king and the rook.",
+      "kind": "uci",
+      "expect": "d5c7",
+      "solution": "Nc7+",
+      "solutionUci": "d5c7",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Nc7 checks the king and attacks the rook on a8. The king must move, and then the rook is yours.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white knight on d5.",
+       "Play Nc7+."
+      ],
+      "level": 3
+     }
+    ]
+   },
+   {
+    "id": "L3-2",
+    "title": "The pin",
+    "concept": "A pinned piece cannot move, because something more valuable sits behind it.",
+    "tasks": [
+     {
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Pin the knight on c6 to the king.",
+      "kind": "uci",
+      "expect": "c4b5",
+      "solution": "Bb5",
+      "solutionUci": "c4b5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "From b5 the bishop stares through the knight at the king. The knight cannot move: doing so would expose the king.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on c4.",
+       "Play Bb5."
+      ],
+      "level": 3
+     }
+    ]
+   },
+   {
+    "id": "L3-3",
+    "title": "The skewer",
+    "concept": "A pin in reverse: the valuable piece is in front and must move, and you take what is behind it.",
+    "tasks": [
+     {
+      "fen": "4k3/8/8/8/8/8/8/4K2R w - - 0 1",
+      "side": "w",
+      "prompt": "Skewer the king to the eighth rank.",
+      "kind": "uci",
+      "expect": "h1h8",
+      "solution": "Rh8+",
+      "solutionUci": "h1h8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The check forces the king off the eighth rank, and the rook then owns it.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on h1.",
+       "Play Rh8+."
+      ],
+      "level": 3
+     }
+    ]
+   },
+   {
+    "id": "L3-4",
+    "title": "Discovered attack",
+    "concept": "Move one piece and the piece behind it suddenly attacks.",
+    "tasks": [
+     {
+      "fen": "4k3/8/8/8/8/8/4B3/4KR2 w - - 0 1",
+      "side": "w",
+      "prompt": "Move the bishop with tempo so the rook behind it attacks the king.",
+      "kind": "uci",
+      "expect": "e2b5",
+      "solution": "Bb5+",
+      "solutionUci": "e2b5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The bishop steps aside with a threat of its own, and the rook on f1 now stares down the f-file.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on e2.",
+       "Play Bb5+."
+      ],
+      "level": 3
+     }
+    ]
+   },
+   {
+    "id": "L3-5",
+    "title": "Free material",
+    "concept": "Before any clever move, check what is simply hanging.",
+    "tasks": [
+     {
+      "fen": "4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1",
+      "side": "w",
+      "prompt": "Take the free queen.",
+      "kind": "uci",
+      "expect": "d1d5",
+      "solution": "Rxd5",
+      "solutionUci": "d1d5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Nothing defended her. Take free material before you look for anything else.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on d1.",
+       "Play Rxd5."
+      ],
+      "level": 3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "name": "Endgames",
+  "blurb": "The positions you have to be able to win.",
+  "lessons": [
+   {
+    "id": "L4-1",
+    "title": "Queen against king",
+    "concept": "Cut, walk up, mate. Never stalemate: always leave the king one square until the very end.",
+    "tasks": [
+     {
+      "fen": "7k/8/8/8/8/8/8/K5Q1 w - - 0 1",
+      "side": "w",
+      "prompt": "Cut the board in half: play the queen to the seventh rank.",
+      "kind": "uci",
+      "expect": "g1g7",
+      "solution": "Qg7+",
+      "solutionUci": "g1g7",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The queen takes the seventh rank away. His box is now the eighth rank only.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white queen on g1.",
+       "Play Qg7+."
+      ],
+      "level": 4
+     },
+     {
+      "fen": "7k/6Q1/8/8/8/8/8/K7 w - - 0 1",
+      "side": "w",
+      "prompt": "He is on the back rank. Bring your king closer, keeping the queen where it is.",
+      "kind": "uci",
+      "expect": "a1b2",
+      "solution": "Kb2+",
+      "solutionUci": "a1b2",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Slow and safe: the king walks up while the queen holds the box. That is how this mate is won.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white king on a1.",
+       "Play Kb2+."
+      ],
+      "level": 4
+     }
+    ]
+   },
+   {
+    "id": "L4-2",
+    "title": "Rook against king",
+    "concept": "The rook cuts, your king walks. It takes longer than the queen and it always works.",
+    "tasks": [
+     {
+      "fen": "7k/8/8/8/8/8/8/K6R w - - 0 1",
+      "side": "w",
+      "prompt": "Cut the king off on the back rank.",
+      "kind": "uci",
+      "expect": "h1h7",
+      "solution": "Rh7+",
+      "solutionUci": "h1h7",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The rook on the seventh rank boxes him in. Now bring the king.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on h1.",
+       "Play Rh7+."
+      ],
+      "level": 4
+     },
+     {
+      "fen": "7k/R7/8/8/8/8/8/K7 w - - 0 1",
+      "side": "w",
+      "prompt": "Your king is far away. Improve it, do not touch the rook.",
+      "kind": "uci",
+      "expect": "a1b2",
+      "solution": "Kb2",
+      "solutionUci": "a1b2",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The rook holds the seventh rank on its own. Use the free moves to bring the king up.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white king on a1.",
+       "Play Kb2."
+      ],
+      "level": 4
+     }
+    ]
+   },
+   {
+    "id": "L4-3",
+    "title": "The pawn race",
+    "concept": "In a pawn race, count the moves. One tempo decides everything.",
+    "tasks": [
+     {
+      "fen": "7k/8/8/8/8/8/4P3/7K w - - 0 1",
+      "side": "w",
+      "prompt": "Start the pawn. Two squares.",
+      "kind": "uci",
+      "expect": "e2e4",
+      "solution": "e4",
+      "solutionUci": "e2e4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "A double step is a free tempo. In a race, that tempo is the whole game.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on e2.",
+       "Play e4."
+      ],
+      "level": 4
+     },
+     {
+      "fen": "8/8/8/8/3k4/8/4P3/7K w - - 0 1",
+      "side": "w",
+      "prompt": "The black king is close. Push the pawn, do not move your king.",
+      "kind": "uci",
+      "expect": "e2e4",
+      "solution": "e4",
+      "solutionUci": "e2e4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Only the pawn can win this. Push it while the king is still out of range.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on e2.",
+       "Play e4."
+      ],
+      "level": 4
+     }
+    ]
+   },
+   {
+    "id": "L4-4",
+    "title": "Lucena position",
+    "concept": "The classic rook endgame win: build a bridge with the rook so the king can step out.",
+    "tasks": [
+     {
+      "fen": "1k1K4/1P6/8/8/8/8/r7/5R2 w - - 0 1",
+      "side": "w",
+      "prompt": "The king is in front of the pawn. Cut the checking rook off: play the rook to f4.",
+      "kind": "uci",
+      "expect": "f1f4",
+      "solution": "Rf4",
+      "solutionUci": "f1f4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The rook on the fourth rank is the bridge. When the checks come, the king steps behind it.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on f1.",
+       "Play Rf4."
+      ],
+      "level": 4
+     }
+    ]
+   },
+   {
+    "id": "L4-5",
+    "title": "Philidor position",
+    "concept": "The drawing method with rook against rook and pawn: hold the third rank, then check from behind.",
+    "tasks": [
+     {
+      "fen": "8/8/8/8/8/8/1k1K4/5r2 b - - 0 1",
+      "side": "b",
+      "prompt": "You are Black and defending. Put the rook on the third rank to stop the king advancing.",
+      "kind": "uci",
+      "expect": "f1f3",
+      "solution": "Rf3",
+      "solutionUci": "f1f3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The third-rank defence: while the pawn is not on the sixth rank, the rook patrols that rank and the king cannot come forward.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the black rook on f1.",
+       "Play Rf3."
+      ],
+      "level": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "name": "Openings",
+  "blurb": "The openings you actually play, move by move.",
+  "lessons": [
+   {
+    "id": "L5-1",
+    "title": "Opening principles",
+    "concept": "Pawn in the centre, knights and bishops out, castle early, do not move the same piece twice for nothing.",
+    "tasks": [
+     {
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Take the centre with a pawn.",
+      "kind": "uci",
+      "expect": "e2e4",
+      "solution": "e4",
+      "solutionUci": "e2e4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "A centre pawn opens lines for your bishop and queen and stops his pawns from taking the middle.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on e2.",
+       "Play e4."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Develop a knight towards the centre.",
+      "kind": "uci",
+      "expect": "g1f3",
+      "solution": "Nf3",
+      "solutionUci": "g1f3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Knights before bishops, and towards the centre. Nf3 also attacks e5.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white knight on g1.",
+       "Play Nf3."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Get the king safe.",
+      "kind": "san",
+      "expect": "Bc4",
+      "solution": "Bc4",
+      "solutionUci": "f1c4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Bc4 develops and eyes f7, the weakest square in Black's camp. Castling comes next move.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on f1.",
+       "Play Bc4."
+      ],
+      "level": 5
+     }
+    ]
+   },
+   {
+    "id": "L5-2",
+    "title": "London System, White",
+    "concept": "d4, Bf4, e3, Nf3, Bd3, c3, Nbd2, then a plan on the kingside. Solid, hard to hurt, easy to remember.",
+    "tasks": [
+     {
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Move one: the London pawn.",
+      "kind": "uci",
+      "expect": "d2d4",
+      "solution": "d4",
+      "solutionUci": "d2d4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Every London System game starts here.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on d2.",
+       "Play d4."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Black answered. Put the bishop outside the pawn chain.",
+      "kind": "uci",
+      "expect": "c1f4",
+      "solution": "Bf4",
+      "solutionUci": "c1f4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Bf4 is the move that makes it the London. The bishop is active before e3 shuts it in.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on c1.",
+       "Play Bf4."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Support the centre and open the bishop on f1.",
+      "kind": "uci",
+      "expect": "e2e3",
+      "solution": "e3",
+      "solutionUci": "e2e3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "e3 builds the pawn triangle d4-e3-c3. The dark bishop is already out, so this pawn does not trap it.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on e2.",
+       "Play e3."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Develop the knight towards the centre.",
+      "kind": "uci",
+      "expect": "g1f3",
+      "solution": "Nf3",
+      "solutionUci": "g1f3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Nf3 supports d4 and h4. Next: Bd3 and castling.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white knight on g1.",
+       "Play Nf3."
+      ],
+      "level": 5
+     }
+    ]
+   },
+   {
+    "id": "L5-3",
+    "title": "London System, the setup",
+    "concept": "Bd3, c3, Nbd2, castle. Then the plan: Ne5, f4, and attack on the kingside.",
+    "tasks": [
+     {
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Point the light bishop at the kingside.",
+      "kind": "uci",
+      "expect": "f1d3",
+      "solution": "Bd3",
+      "solutionUci": "f1d3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Bd3 aims at h7 and supports Ne5 later. It is the London bishop's home.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on f1.",
+       "Play Bd3."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/3BPN2/PPP2PPP/RN1QK2R w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Build the pawn triangle.",
+      "kind": "uci",
+      "expect": "c2c3",
+      "solution": "c3",
+      "solutionUci": "c2c3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "c3 makes d4 a rock. With the dark bishop outside, the pawn on c3 costs nothing.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on c2.",
+       "Play c3."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/2PBPN2/PP3PPP/RN1QK2R w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Get the king out of the centre.",
+      "kind": "san",
+      "expect": "O-O",
+      "solution": "O-O",
+      "solutionUci": "e1g1",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Castle before the middlegame starts. Safe king, rook connected.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white king on e1.",
+       "Play O-O."
+      ],
+      "level": 5
+     }
+    ]
+   },
+   {
+    "id": "L5-4",
+    "title": "Englund Gambit, Black",
+    "concept": "1.d4 e5. A pawn sacrifice for fast development and a trap: if White grabs the pawn carelessly, the queen comes out with tempo.",
+    "tasks": [
+     {
+      "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+      "side": "b",
+      "prompt": "You are Black. Play the Englund Gambit move.",
+      "kind": "uci",
+      "expect": "e7e5",
+      "solution": "e5",
+      "solutionUci": "e7e5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "1...e5. It hits d4 at once. White who takes on e5 has to be careful.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the black pawn on e7.",
+       "Play e5."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 2",
+      "side": "b",
+      "prompt": "White takes the pawn. Punish it: bring the queen out.",
+      "kind": "uci",
+      "expect": "d8e7",
+      "solution": "Qe7",
+      "solutionUci": "d8e7",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Qe7 eyes e5 and the e-file. If White defends the pawn with Bf4, there is ...Qb4+ and the trap closes.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the black queen on d8.",
+       "Play Qe7."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnb1kbnr/ppppqppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 1",
+      "side": "w",
+      "prompt": "White defends with Bf4? You are White here: play the safest developing move against the gambit.",
+      "kind": "uci",
+      "expect": "g1f3",
+      "solution": "Nf3",
+      "solutionUci": "g1f3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Simple development beats a gambit. Take the centre, do not chase the pawn, and the sacrifice is just a pawn down.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white knight on g1.",
+       "Play Nf3."
+      ],
+      "level": 5
+     }
+    ]
+   },
+   {
+    "id": "L5-5",
+    "title": "Opening mistakes",
+    "concept": "The four things that lose games in the first ten moves: too many pawn moves, moving the same piece twice, an early queen, a king stuck in the centre.",
+    "tasks": [
+     {
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Which of these is a developing move? Play it.",
+      "kind": "uci",
+      "expect": "g1f3",
+      "solution": "Nf3",
+      "solutionUci": "g1f3",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "A knight out is development. Pawn moves that do not take the centre are not.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white knight on g1.",
+       "Play Nf3."
+      ],
+      "level": 5
+     },
+     {
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Do not bring the queen out yet. Develop a bishop instead.",
+      "kind": "uci",
+      "expect": "f1c4",
+      "solution": "Bc4",
+      "solutionUci": "f1c4",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "An early queen gets chased by knights and bishops and loses time. A bishop on c4 is a real threat.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on f1.",
+       "Play Bc4."
+      ],
+      "level": 5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "name": "Middlegame plans",
+  "blurb": "What to do when there is no tactic.",
+  "lessons": [
+   {
+    "id": "L6-1",
+    "title": "Improve your worst piece",
+    "concept": "No tactics? Ask which piece is doing the least, and give it a job.",
+    "tasks": [
+     {
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 1",
+      "side": "w",
+      "prompt": "The bishop on c1 is the worst piece. Bring it into the game.",
+      "kind": "uci",
+      "expect": "c1g5",
+      "solution": "Bg5",
+      "solutionUci": "c1g5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Bg5 develops, pins nothing yet, and gets the bishop off the back rank before the position locks.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on c1.",
+       "Play Bg5."
+      ],
+      "level": 6
+     },
+     {
+      "fen": "r2q1rk1/ppp2ppp/2npbn2/4p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1",
+      "side": "w",
+      "prompt": "The rook on a1 is doing nothing. Put it on the open file.",
+      "kind": "uci",
+      "expect": "a1b1",
+      "solution": "Rb1",
+      "solutionUci": "a1b1",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Rooks belong on open files. b1 is the file that will open when the b-pawn moves.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on a1.",
+       "Play Rb1."
+      ],
+      "level": 6
+     }
+    ]
+   },
+   {
+    "id": "L6-2",
+    "title": "King safety",
+    "concept": "Most games are decided by an attack on the king. Count the attackers before you push pawns in front of him.",
+    "tasks": [
+     {
+      "fen": "r1bq1rk1/ppp2ppp/2np1n2/4p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1",
+      "side": "w",
+      "prompt": "Do not weaken your king. Play a move that improves a piece instead of moving a pawn in front of the king.",
+      "kind": "uci",
+      "expect": "c1g5",
+      "solution": "Bg5",
+      "solutionUci": "c1g5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "g-pawn or h-pawn moves leave holes. A developed bishop costs nothing and keeps the king safe.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on c1.",
+       "Play Bg5."
+      ],
+      "level": 6
+     }
+    ]
+   },
+   {
+    "id": "L6-3",
+    "title": "Pawn breaks",
+    "concept": "A break is a pawn move that opens the position when you are better developed.",
+    "tasks": [
+     {
+      "fen": "r1bq1rk1/pp2ppbp/2np1np1/8/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 1",
+      "side": "w",
+      "prompt": "Open the centre while your pieces are ready.",
+      "kind": "uci",
+      "expect": "d4d5",
+      "solution": "d5",
+      "solutionUci": "d4d5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "d5 hits the knight on c6 and opens the position for your bishops. That is a break, not a random pawn push.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white pawn on d4.",
+       "Play d5."
+      ],
+      "level": 6
+     }
+    ]
+   },
+   {
+    "id": "L6-4",
+    "title": "The open file",
+    "concept": "Double rooks on an open file, then invade on the seventh rank.",
+    "tasks": [
+     {
+      "fen": "r4rk1/pp3ppp/8/8/8/8/PP3PPP/R4RK1 w - - 0 1",
+      "side": "w",
+      "prompt": "Take the open file with a rook.",
+      "kind": "uci",
+      "expect": "a1c1",
+      "solution": "Rac1",
+      "solutionUci": "a1c1",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "No pawns on the c-file, so the rook owns it. The next step is doubling.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on a1.",
+       "Play Rac1."
+      ],
+      "level": 6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "name": "Calculation",
+  "blurb": "Forcing moves first: checks, captures, threats.",
+  "lessons": [
+   {
+    "id": "L7-1",
+    "title": "Checks first",
+    "concept": "When you calculate, look at every check before anything else. A check limits his replies to a handful, which makes the line short enough to see to the end.",
+    "tasks": [
+     {
+      "fen": "7k/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+      "side": "w",
+      "prompt": "Find the check that ends the game.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Ra8#",
+      "solutionUci": "a1a8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Ra8 is the only check, and it is mate. Two seconds of looking at checks beats two minutes of guessing.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white rook on a1.",
+       "Play Ra8#."
+      ],
+      "level": 7
+     }
+    ]
+   },
+   {
+    "id": "L7-2",
+    "title": "Forcing moves",
+    "concept": "A forcing move gives him no choice. Checks and captures first, quiet moves last.",
+    "tasks": [
+     {
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1",
+      "side": "w",
+      "prompt": "Play the most forcing move you have.",
+      "kind": "uci",
+      "expect": "b1b8",
+      "solution": "Rb8#",
+      "solutionUci": "b1b8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Rb8 is a check: he has no choice about how to answer it. That is why forcing moves come first in calculation.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on b1.",
+       "Play Rb8#."
+      ],
+      "level": 7
+     }
+    ]
+   },
+   {
+    "id": "L7-3",
+    "title": "Count the attackers",
+    "concept": "An attack on the king needs more attackers than defenders. Count them before you sacrifice.",
+    "tasks": [
+     {
+      "fen": "r1bq1rk1/ppp2ppp/2np1n2/4p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1",
+      "side": "w",
+      "prompt": "Bring one more piece towards his king.",
+      "kind": "uci",
+      "expect": "c1g5",
+      "solution": "Bg5",
+      "solutionUci": "c1g5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "The bishop joins the attack on f6 and h6. Count attackers against defenders before every sacrifice.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on c1.",
+       "Play Bg5."
+      ],
+      "level": 7
+     }
+    ]
+   },
+   {
+    "id": "L7-4",
+    "title": "Quiet moves",
+    "concept": "Sometimes the winning move is not a check. Look for the move that creates two threats at once.",
+    "tasks": [
+     {
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 1",
+      "side": "w",
+      "prompt": "Create a threat against f7 without moving the queen out early.",
+      "kind": "uci",
+      "expect": "c1g5",
+      "solution": "Bg5",
+      "solutionUci": "c1g5",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Bg5 adds a second attacker to the f6 knight and prepares Nd5 ideas. Quiet, but it asks a question.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white bishop on c1.",
+       "Play Bg5."
+      ],
+      "level": 7
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "name": "Towards 2000",
+  "blurb": "Harder positions, longer lines.",
+  "lessons": [
+   {
+    "id": "L8-1",
+    "title": "Back rank combinations",
+    "concept": "A back-rank mate is usually preceded by a deflection or a sacrifice. Look at what is defending the eighth rank.",
+    "tasks": [
+     {
+      "fen": "7k/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+      "side": "w",
+      "prompt": "Finish the game in one move.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Ra8#",
+      "solutionUci": "a1a8",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Ra8. Nothing defends the eighth rank, so the mate is there before any combination is needed.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white rook on a1.",
+       "Play Ra8#."
+      ],
+      "level": 8
+     }
+    ]
+   },
+   {
+    "id": "L8-2",
+    "title": "Two weaknesses",
+    "concept": "When you attack one side, he defends. Switch to the other side and his pieces cannot come back in time.",
+    "tasks": [
+     {
+      "fen": "r4rk1/pp3ppp/8/8/8/8/PP3PPP/R4RK1 w - - 0 1",
+      "side": "w",
+      "prompt": "Take the file that leads to his weak side.",
+      "kind": "uci",
+      "expect": "a1c1",
+      "solution": "Rac1",
+      "solutionUci": "a1c1",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "One rook on the open file, the other ready to double. Two files, two weaknesses, one defender.",
+      "hints": [
+       "Look for the most forcing move you have: a check, a capture, or a direct threat.",
+       "The piece that does the job is the white rook on a1.",
+       "Play Rac1."
+      ],
+      "level": 8
+     }
+    ]
+   },
+   {
+    "id": "L8-3",
+    "title": "The sacrifice",
+    "concept": "A sacrifice is only sound if the follow-up is forced. Calculate to the end before you play it.",
+    "tasks": [
+     {
+      "fen": "6rk/6pp/8/6N1/8/8/8/7K w - - 0 1",
+      "side": "w",
+      "prompt": "The knight sacrifice that mates.",
+      "kind": "mate",
+      "expect": null,
+      "solution": "Nf7#",
+      "solutionUci": "g5f7",
+      "replies": [],
+      "followFen": null,
+      "follow": null,
+      "why": "Nf7 is not really a sacrifice: it is mate, because his own pieces block every square.",
+      "hints": [
+       "Look at every check you have. One of them leaves the king with no answer.",
+       "The piece that does the job is the white knight on g5.",
+       "Play Nf7#."
+      ],
+      "level": 8
+     }
+    ]
+   }
+  ]
+ }
+];
 })(window.VC);
 
 
@@ -3642,6 +5546,8 @@ window.Chess = Chess;
     $$('#tabbar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-go') === name); });
     window.scrollTo(0, 0);
     if (name === 'players' && !S.playersLoaded) { S.playersLoaded = true; VC.loadPlayers(); }
+    if (name === 'players' && VC.Features) VC.Features.loadAll();
+    if (name === 'fair' && VC.Features) { VC.Features.renderMod(); VC.Features.renderAdmin(); }
   }
   VC.setScreen = setScreen;
 
@@ -4012,55 +5918,64 @@ window.Chess = Chess;
   var S = VC.S;
 
   /* ============================== LESSONS ============================== */
+  var openLevel = null;
+  function stars(n) {
+    var out = '';
+    for (var i = 0; i < 3; i++) out += '<span class="' + (i < n ? '' : 'off') + '">★</span>';
+    return out;
+  }
   function renderLessonList() {
-    var box = $('#lessonList');
+    var box = $('#lessonLevels');
+    if (!box) return;
+    var all = VC.Lesson.counts();
+    $('#lessonProgressChip').textContent = all.done + ' of ' + all.total + ' · ' + all.stars + '★';
     box.innerHTML = '';
-    VC.LESSONS.forEach(function (l, i) {
-      var row = document.createElement('div');
-      row.className = 'row';
-      row.innerHTML = '<div class="num">' + (i + 1) + '</div><div class="rt"><b>' + VC.esc(l.title) +
-        '</b><span>' + VC.esc(l.sub) + ' · ' + l.steps.length + ' screens</span></div><div class="arrow">›</div>';
-      row.onclick = function () { openLesson(i); };
-      box.appendChild(row);
+    VC.CURRICULUM.forEach(function (lv) {
+      var c = VC.Lesson.levelCounts(lv);
+      var card = document.createElement('div');
+      card.className = 'levelCard';
+      var open = openLevel === lv.id || (openLevel === null && c.done < c.total);
+      card.innerHTML = '<div class="levelHead" data-level="' + lv.id + '">' +
+        '<div class="levelNum">' + lv.id + '</div>' +
+        '<div><div class="nm">' + VC.esc(lv.name) + '</div><div class="bl">' + VC.esc(lv.blurb) + '</div></div>' +
+        '<div class="levelBar">' + c.done + '/' + c.total + '<br>' + c.stars + '★</div></div>' +
+        '<div class="levelLessons"' + (open ? '' : ' hidden') + '></div>';
+      box.appendChild(card);
+      var list = card.querySelector('.levelLessons');
+      lv.lessons.forEach(function (ls) {
+        var row = document.createElement('div');
+        row.className = 'lessonRow' + (VC.Lesson.isDone(ls.id) ? ' done' : '');
+        row.innerHTML = '<div><div class="lname">' + VC.esc(ls.title) + '</div><div class="lsub">' + ls.tasks.length +
+          (ls.tasks.length === 1 ? ' task' : ' tasks') + '</div></div>' +
+          '<div class="stars">' + stars(VC.Lesson.lessonStars(ls.id)) + '</div>';
+        row.onclick = function () { openLesson(ls.id); };
+        list.appendChild(row);
+      });
+      card.querySelector('.levelHead').onclick = function () {
+        openLevel = (openLevel === lv.id) ? -1 : lv.id;
+        renderLessonList();
+      };
     });
   }
-  function openLesson(i) {
-    S.lessonIndex = i;
-    S.lessonStep = 0;
-    renderLessonStep();
+  function openLesson(lessonId) {
+    if (!VC.Lesson.start(lessonId)) return;
     VC.setScreen('lesson');
+    VC.Lesson.attachBoard($('#lessonBoard'));
+    VC.Lesson.renderTask();
+    var fb = $('#lessonFeedback');
+    if (fb) { fb.className = 'lessonFeedback'; fb.textContent = 'Your move.'; }
   }
-  function renderLessonStep() {
-    var l = VC.LESSONS[S.lessonIndex];
-    var st = l.steps[S.lessonStep];
-    $('#lessonKicker').textContent = 'Lesson ' + (S.lessonIndex + 1) + ' of ' + VC.LESSONS.length;
-    $('#lessonTitle').textContent = st.title;
-    $('#lessonBody').innerHTML = st.body || '';
-    $('#lessonStep').textContent = (S.lessonStep + 1) + ' / ' + l.steps.length;
-    var wrap = $('#lessonBoardWrap');
-    if (st.fen) {
-      wrap.classList.remove('hide');
-      if (!S.lessonBoard) {
-        S.lessonBoard = new VC.Board($('#lessonBoard'), { chess: new Chess(st.fen), interactive: false });
-      }
-      S.lessonBoard.setChess(new Chess(st.fen));
-      if (st.hl) { S.lessonBoard.selected = st.hl; S.lessonBoard.render(); }
-    } else {
-      wrap.classList.add('hide');
-    }
-    $('#lessonPrev').textContent = S.lessonStep === 0 ? 'Lessons' : 'Back';
-    $('#lessonNext').textContent = S.lessonStep === l.steps.length - 1 ? 'Done' : 'Next';
-  }
+  function lessonHint() { VC.Lesson.hint(); }
+  function lessonRetry() { VC.Lesson.retry(); }
   function lessonNext() {
-    var l = VC.LESSONS[S.lessonIndex];
-    if (S.lessonStep >= l.steps.length - 1) { VC.setScreen('lessons'); return; }
-    S.lessonStep++;
-    renderLessonStep();
-  }
-  function lessonPrev() {
-    if (S.lessonStep === 0) { VC.setScreen('lessons'); return; }
-    S.lessonStep--;
-    renderLessonStep();
+    var r = VC.Lesson.next();
+    if (r === 'lessons' || r === 'done') {
+      if (r === 'done') VC.toast('Lesson finished');
+      renderLessonList();
+      VC.setScreen('lessons');
+      return;
+    }
+    VC.Lesson.renderTask();
   }
 
   /* ============================== PLAYERS ============================== */
@@ -4082,16 +5997,24 @@ window.Chess = Chess;
     }).join('') : '<div class="dim" style="font-size:12px">No rated games yet.</div>';
     $('#profileCard').innerHTML =
       '<div class="pRow"><div class="avatar">' + VC.esc(p ? p.initial : '?') + '</div><div><div class="ttl">' + VC.esc(p ? p.name : 'Not signed in') + '</div>' +
-      '<div class="sub">Local profile on this device</div></div>' +
-      '<div class="right">' + (p ? '<a href="#" id="signOutLink">Sign out</a>' : '') + '</div></div>' +
+      '<div class="sub">' + (p ? 'Local profile on this device' : 'Guest on this device: nothing is saved') + '</div></div>' +
+      '<div class="right">' + (p ? '<a href="#" id="signOutLink">Sign out</a>' : '<a href="#" id="createProfileLink">Create a profile</a>') + '</div></div>' +
       '<div class="ratingRow"><div class="ratingBig">' + (elo.rating || 1200) + '</div><div class="ratingTag">' +
       (prov ? 'provisional ' + (elo.games || 0) + '/' + VC.Elo.PROVISIONAL_GAMES : 'established') + '</div></div>' +
       '<div class="spark">' + VC.Elo.sparkline(elo.history, 300, 44) + '</div>' +
       '<div class="ratingNote">Rating from games against the bot, K ' + ((elo.games || 0) < VC.Elo.PROVISIONAL_GAMES ? 40 : 20) +
       '. It estimates your level against these bots. It is not a Lichess or FIDE rating.</div>' +
-      '<div style="margin-top:12px">' + rows + '</div>';
+      '<div style="margin-top:12px">' + rows + '</div>' +
+      (VC.store.persistent ? '' : '<div class="storageWarn">Storage is blocked in this browser. This profile and its rating last only until you close the page, and nothing here can change that from inside the app.</div>');
     var so = $('#signOutLink');
     if (so) so.onclick = function (e) { e.preventDefault(); signOut(); };
+    var cp = $('#createProfileLink');
+    if (cp) cp.onclick = function (e) {
+      e.preventDefault();
+      VC.store.del('vc.localGuest');
+      renderAuth();
+      $('#auth').hidden = false;
+    };
   }
   function loadPlayers() {
     renderProfile();
@@ -4337,6 +6260,7 @@ window.Chess = Chess;
       });
     }
     $('#authCreateLabel').textContent = list.length ? 'Create another profile' : 'Create a profile';
+    storageWarn();
   }
   function showSignIn(p) {
     pendingId = p.id;
@@ -4354,24 +6278,64 @@ window.Chess = Chess;
     authErr('', 2);
     authErr('');
   }
+  function storageWarn() {
+    var box = $('#authStorageWarn');
+    if (!box) return;
+    box.hidden = VC.store.persistent;
+  }
   function doCreate() {
     var name = ($('#authName').value || '').trim();
     var pin = ($('#authPin').value || '').trim();
     if (name.length < 2) { authErr('Give a name with at least 2 letters.'); return; }
     if (!/^[0-9]{4,6}$/.test(pin)) { authErr('The PIN must be 4 to 6 digits.'); return; }
     authErr('');
-    VC.Profiles.create(name, pin).then(function (p) { enterApp(p); });
+    var btn = $('#authCreate');
+    if (btn) { btn.disabled = true; btn.textContent = 'Creating…'; }
+    var reset = function () { if (btn) { btn.disabled = false; btn.textContent = 'Create profile'; } };
+    var fail = function (e) {
+      reset();
+      authErr('Could not create the profile: ' + ((e && e.message) || 'unknown error') + '. Try again.');
+    };
+    var made;
+    try { made = VC.Profiles.create(name, pin); } catch (e) { fail(e); return; }
+    Promise.resolve(made).then(function (p) {
+      reset();
+      if (!p) { fail(new Error('nothing was saved')); return; }
+      enterApp(p);
+    }).catch(fail);
   }
   function doSignIn() {
     var p = VC.Profiles.byId(pendingId);
     if (!p) { backToCreate(); return; }
     var pin = ($('#authPin2').value || '').trim();
     if (!pin) { authErr('Enter your PIN.', 2); return; }
-    VC.Profiles.verify(p, pin).then(function (ok) {
+    var go = $('#authGo');
+    if (go) { go.disabled = true; go.textContent = 'Checking…'; }
+    var done = function () { if (go) { go.disabled = false; go.textContent = 'Sign in'; } };
+    var verified;
+    try { verified = VC.Profiles.verify(p, pin); } catch (e) {
+      done(); authErr('Could not check the PIN: ' + ((e && e.message) || 'unknown error'), 2); return;
+    }
+    Promise.resolve(verified).then(function (ok) {
+      done();
       if (!ok) { authErr('Wrong PIN. Try again.', 2); return; }
       VC.Profiles.signIn(p.id);
-      enterApp(VC.Profiles.current());
-    });
+      var cur = VC.Profiles.current();
+      if (!cur) { authErr('That profile could not be opened. Create it again.', 2); return; }
+      enterApp(cur);
+    }).catch(function (e) { done(); authErr('Could not check the PIN: ' + ((e && e.message) || 'unknown error'), 2); });
+  }
+  function enterAsGuest() {
+    VC.store.set('vc.localGuest', true);
+    S.puzSolved = VC.store.get('vc.puzzles', []);
+    $('#auth').hidden = true;
+    $('#authPin').value = '';
+    $('#authPin2').value = '';
+    VC.puzAPI.grid();
+    VC.playAPI.newGame();
+    renderProfile();
+    renderGames();
+    VC.toast('Playing as a guest on this device');
   }
   function enterApp(p) {
     S.puzSolved = ((p && p.data && p.data.puzzles) || []).slice();
@@ -4383,7 +6347,9 @@ window.Chess = Chess;
     VC.playAPI.newGame();
     renderProfile();
     renderGames();
-    VC.toast('Signed in as ' + p.name);
+    storageWarn();
+    VC.toast(VC.store.persistent ? ('Signed in as ' + p.name)
+      : ('Signed in as ' + p.name + ' — this session only, storage is blocked'));
   }
   function signOut() {
     VC.Profiles.signOut();
@@ -4421,13 +6387,15 @@ window.Chess = Chess;
     $('#puzHint').onclick = function () { VC.puzAPI.hint(); };
     $('#puzRetry').onclick = function () { VC.puzAPI.retry(); };
     $('#puzNext').onclick = function () { VC.puzAPI.next(); };
-    $('#lessonBack').onclick = function () { VC.setScreen('lessons'); };
+    $('#lessonBack').onclick = function () { renderLessonList(); VC.setScreen('lessons'); };
     $('#lessonNext').onclick = lessonNext;
-    $('#lessonPrev').onclick = lessonPrev;
+    $('#lessonHint').onclick = lessonHint;
+    $('#lessonRetry').onclick = lessonRetry;
     $('#userSearch').onclick = doUserSearch;
     $('#userInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doUserSearch(); } });
     $('#reportBack').onclick = function () { VC.setScreen('players'); };
     $('#authCreate').onclick = doCreate;
+    $('#authSkip').onclick = enterAsGuest;
     $('#authGo').onclick = doSignIn;
     $('#authBack').onclick = backToCreate;
     $('#authPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doCreate(); } });
@@ -4435,6 +6403,13 @@ window.Chess = Chess;
   }
 
   function start() {
+    try { startInner(); }
+    catch (e) {
+      VC.showError('The app could not start: ' + ((e && e.message) || 'unknown error') + '. Reload the page.');
+      var a = $('#auth'); if (a) a.hidden = false;
+    }
+  }
+  function startInner() {
     bind();
     renderLessonList();
     VC.puzAPI.grid();
@@ -4445,6 +6420,8 @@ window.Chess = Chess;
     var prof = VC.Profiles.current();
     if (prof) {
       S.puzSolved = ((prof.data && prof.data.puzzles) || []).slice();
+      $('#auth').hidden = true;
+    } else if (VC.store.get('vc.localGuest', false)) {
       $('#auth').hidden = true;
     } else {
       renderAuth();
@@ -4467,6 +6444,8 @@ window.Chess = Chess;
   VC.openReport = openReport;
   VC.loadPlayers = loadPlayers;
   VC.playersAPI = { renderGames: renderGames, load: loadPlayers, renderProfile: renderProfile };
+  VC.Lessons = VC.Lessons || {};
+  VC.Lessons.renderList = renderLessonList;
   VC.authAPI = { render: renderAuth, create: doCreate, signIn: doSignIn, signOut: signOut, enter: enterApp };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
@@ -4479,18 +6458,37 @@ window.Chess = Chess;
   var S = VC.S;
   var O = {
     base: VC.store.get('vc.server', (location.protocol === 'file:' ? 'http://localhost:8080' : location.origin)),
-    me: null, ws: null, game: null, board: null, lobby: null, busy: false, offline: location.protocol === 'file:'
+    me: null, ws: null, game: null, board: null, lobby: null, busy: false, offline: location.protocol === 'file:',
+    token: VC.store.get('vc.token', null), providers: null
   };
   VC.Online = O;
   O.startMatch = function () { startMatch(); };
+  O.api = function (path, method, body) { return api(path, method, body); };
+  O.err = function (m) { err(m); };
 
+  function noServerMsg() {
+    return 'No server connected at ' + O.base + '. ' + (O.offline
+      ? 'This copy was opened as a file, so online accounts and games are off. Open the hosted copy to use them.'
+      : 'Start the chess server or paste its address above. The rest of the app works offline.');
+  }
+  function storeToken(t) {
+    if (!t) return;
+    O.token = t;
+    VC.store.set('vc.token', t);
+  }
+  function clearToken() {
+    O.token = null;
+    VC.store.del('vc.token');
+  }
   function api(path, method, body) {
+    var headers = { 'content-type': 'application/json' };
+    if (O.token) headers.authorization = 'Bearer ' + O.token;
     return fetch(O.base.replace(/\/$/, '') + path, {
       method: method || 'GET',
       credentials: 'include',
-      headers: { 'content-type': 'application/json' },
+      headers: headers,
       body: body ? JSON.stringify(body) : undefined
-    }).then(function (r) {
+    }).catch(function () { throw new Error(noServerMsg()); }).then(function (r) {
       return r.text().then(function (t) {
         var j = null;
         try { j = t ? JSON.parse(t) : null; } catch (e) {}
@@ -4502,11 +6500,31 @@ window.Chess = Chess;
   function setState(text, cls) { var el = $('#srvState'); el.textContent = text; el.className = 'chip ' + (cls || ''); }
   function err(msg) { $('#onErr').textContent = msg || ''; }
 
+  function checkServer(ms) {
+    var p = fetch(O.base.replace(/\/$/, '') + '/api/health', { credentials: 'include' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    var t = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timed out')); }, ms || 3000); });
+    return Promise.race([p, t]);
+  }
+  function serverDown() {
+    setState('no server', 'red');
+    var note = $('#srvNote');
+    if (note) note.textContent = noServerMsg();
+    var w = $('#onServerWarn');
+    if (w) { w.hidden = false; w.textContent = 'Create account and Sign in need the server, and nothing here can reach it right now. The bot game, puzzles, lessons and players are all offline and work without it.'; }
+  }
+  function serverUp() {
+    var note = $('#srvNote');
+    if (note) note.textContent = 'Server reachable at ' + O.base + '. Create an account or sign in to play rated games against other people.';
+    var w = $('#onServerWarn');
+    if (w) w.hidden = true;
+  }
+
   function loadTournaments() {
     api('/api/tournaments').then(function (d) {
       var box = $('#onTourList');
       box.innerHTML = d.tournaments.length ? d.tournaments.map(function (t) {
-        return '<div class="pRow"><div><div class="ttl">' + VC.esc(t.name) + '</div><div class="sub">' + t.status + ' · ' + t.entries + ' players · ' + (t.clockMs / 60000) + '+' + (t.incrementMs / 1000) + '</div></div>' +
+        return '<div class="pRow"><div><div class="ttl">' + VC.esc(t.name) + '</div><div class="sub">' + t.status + ' · ' + (t.format || 'arena') + ' · ' + t.entries + ' players · ' + (t.clockMs / 60000) + '+' + (t.incrementMs / 1000) + '</div></div>' +
           '<div class="right"><a href="#" data-tour="' + t.id + '">join</a><br><a href="#" data-pair="' + t.id + '">pair</a></div></div>';
       }).join('') : '<div class="dim pad">No tournaments yet. Create one below.</div>';
       $$('#onTourList a[data-tour]').forEach(function (a) {
@@ -4557,7 +6575,7 @@ window.Chess = Chess;
 
   function connectWs() {
     if (O.ws) { try { O.ws.close(); } catch (e) {} }
-    var url = O.base.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
+    var url = O.base.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws' + (O.token ? '?token=' + encodeURIComponent(O.token) : '');
     var ws = new WebSocket(url);
     O.ws = ws;
     ws.onmessage = function (ev) {
@@ -4670,57 +6688,196 @@ window.Chess = Chess;
     if (O.ws && O.ws.readyState === 1) O.ws.send(JSON.stringify({ type: 'join', gameId: g.id }));
   }
 
+  function accountLine(u) {
+    if (u.isGuest) return 'guest account on this server · rating ' + u.rating + ' · ' + (u.ratedGames || 0) + ' rated games';
+    if (!u.hasPassword) return (u.email || 'linked account') + ' · rating ' + u.rating + ' · ' + (u.ratedGames || 0) + ' rated games';
+    return (u.email || 'server account') + ' · rating ' + u.rating + ' · ' + (u.ratedGames || 0) + ' rated games';
+  }
   function renderMe() {
     if (!O.me) return;
-    $('#onlineMe').innerHTML = '<div class="pRow"><div class="avatar">' + VC.esc(O.me.handle.charAt(0).toUpperCase()) + '</div><div><div class="ttl">' + VC.esc(O.me.handle) + '</div>' +
-      '<div class="sub">server account · rating ' + O.me.rating + ' · ' + (O.me.ratedGames || 0) + ' rated games</div></div><div class="right"><a href="#" id="onSignout">sign out</a></div></div>';
+    $('#onlineMe').innerHTML = '<div class="pRow"><div class="avatar">' + VC.esc(O.me.handle.charAt(0).toUpperCase()) + '</div><div><div class="ttl">' + VC.esc(O.me.handle) +
+      (O.me.isGuest ? ' <span class="chip dim" style="margin-left:6px">guest</span>' : '') + '</div>' +
+      '<div class="sub">' + VC.esc(accountLine(O.me)) + '</div></div><div class="right"><a href="#" id="onReport">report</a><br><a href="#" id="onSignout">sign out</a></div></div>';
+    var rep = $('#onReport');
+    if (rep) rep.onclick = function (e) { e.preventDefault(); if (VC.Features) VC.Features.openReport(''); };
     var out = $('#onSignout');
     if (out) out.onclick = function (e) {
       e.preventDefault();
-      api('/api/auth/signout', 'POST').then(function () { O.me = null; if (O.ws) O.ws.close(); location.reload(); });
+      api('/api/auth/signout', 'POST').catch(function () {}).then(function () {
+        O.me = null;
+        clearToken();
+        if (O.ws) { try { O.ws.close(); } catch (err) {} }
+        location.reload();
+      });
     };
   }
-  function signedIn(user) {
+
+  /* Guests and Google-only accounts can become a normal email + password
+     account on the same user id, so nothing is lost. */
+  function renderClaim() {
+    var box = $('#onlineClaim');
+    if (!box) return;
+    if (!O.me || (!O.me.isGuest && O.me.hasPassword)) { box.hidden = true; box.innerHTML = ''; return; }
+    var guest = !!O.me.isGuest;
+    box.hidden = false;
+    box.innerHTML = '<div class="cardHead"><h3>' + (guest ? 'Keep this account' : 'Add a password') + '</h3><span class="chip dim">' + (guest ? 'guest' : 'linked') + '</span></div>' +
+      '<div class="note">' + (guest
+        ? 'You are playing as ' + VC.esc(O.me.handle) + '. Add an email and a password and this same account keeps its rating, its games and its role.'
+        : 'You signed in with Google. Setting a password lets you sign in without it. Same account, same rating.') + '</div>' +
+      '<div class="searchRow" style="margin-top:9px"><input id="claimEmail" type="email" placeholder="you@example.com" autocomplete="email" spellcheck="false" value="' + VC.esc(O.me.email || '') + '">' +
+      '<input id="claimPass" type="password" placeholder="password (8+)" autocomplete="new-password"></div>' +
+      '<button class="btn primary wide" id="claimGo" style="margin-top:8px">Save this account</button><div class="authErr" id="claimErr"></div>';
+    $('#claimGo').onclick = function () {
+      var b = $('#claimGo');
+      b.disabled = true; b.textContent = 'Saving…';
+      api('/api/auth/claim', 'POST', { email: ($('#claimEmail').value || '').trim(), password: $('#claimPass').value })
+        .then(function (d) { O.me = d.user; renderMe(); renderClaim(); VC.toast('Account saved: sign in with that email from any device'); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Save this account'; $('#claimErr').textContent = e.message; });
+    };
+  }
+
+  function signedIn(user, token) {
     O.me = user;
+    if (token) storeToken(token);
+    serverUp();
     $('#onlineAuth').hidden = true;
     $('#onlineMe').hidden = false;
     $('#onlineLobby').hidden = false;
     $('#onTournaments').hidden = false;
     renderMe();
+    renderClaim();
+    pullLessons();
+    if (VC.Features) VC.Features.loadAll();
     setState('online', 'lime');
     connectWs();
     refreshLobby();
     loadTournaments();
   }
 
+  /* Lessons: the local record is the offline path, the account copy is the one
+     that follows him to another device. Best result wins on both sides. */
+  function mergeProgress(a, b) {
+    var out = {};
+    Object.keys(a || {}).concat(Object.keys(b || {})).forEach(function (k) {
+      var x = (a && a[k]) || {}, y = (b && b[k]) || {};
+      out[k] = { done: !!(x.done || y.done), stars: Math.max(x.stars || 0, y.stars || 0) };
+    });
+    return out;
+  }
+  function pullLessons() {
+    if (!O.me) return;
+    api('/api/lessons/progress').then(function (d) {
+      var local = VC.store.get('vc.lessons.v1', {});
+      var merged = mergeProgress(local, d.progress || {});
+      VC.store.set('vc.lessons.v1', merged);
+      api('/api/lessons/progress', 'POST', { progress: merged }).catch(function () {});
+      if (VC.Lessons && VC.Lessons.renderList) VC.Lessons.renderList();
+    }).catch(function () {});
+  }
+  VC.Lessons = VC.Lessons || {};
+  VC.Lessons.sync = function (p) {
+    if (!O.me) return;
+    api('/api/lessons/progress', 'POST', { progress: p }).catch(function () {});
+  };
+  VC.Lessons.pull = pullLessons;
+
   function boot() {
     $('#srvUrl').value = O.base;
     $('#srvNote').textContent = O.offline
-      ? 'This copy was opened from a file. Sign-in needs the copy served by the server: open ' + O.base + '/ in the browser.'
+      ? noServerMsg()
       : 'Sign in to play rated games against other people, or against the server bot.';
     $('#srvSave').onclick = function () {
       var v = ($('#srvUrl').value || '').trim();
-      if (!v) return;
+      if (!v) { setState('no server', 'red'); serverDown(); return; }
       O.base = v.replace(/\/$/, '');
+      O.offline = false;
       VC.store.set('vc.server', O.base);
       setState('checking…', '');
-      api('/api/me').then(function (d) { signedIn(d.user); }).catch(function () {
-        setState('reachable', 'lime');
-        api('/api/health').then(function () { VC.toast('Server reachable'); }).catch(function () { setState('no server', 'red'); });
-      });
-    };
-    $('#onSignup').onclick = function () {
       err('');
-      api('/api/auth/signup', 'POST', { handle: ($('#onHandle').value || '').trim(), password: $('#onPass').value })
-        .then(function (d) { signedIn(d.user); VC.toast('Account created'); })
-        .catch(function (e) { err(e.message); });
+      checkServer(4000).then(function () {
+        serverUp();
+        return api('/api/me').then(function (d) { signedIn(d.user); }).catch(function () { setState('reachable', 'lime'); VC.toast('Server reachable'); });
+      }).catch(function () { serverDown(); });
     };
-    $('#onSignin').onclick = function () {
+    var authClick = function (path, okMsg) {
       err('');
-      api('/api/auth/signin', 'POST', { handle: ($('#onHandle').value || '').trim(), password: $('#onPass').value })
-        .then(function (d) { signedIn(d.user); })
-        .catch(function (e) { err(e.message); });
+      if (O.offline) { err(noServerMsg()); serverDown(); return; }
+      var email = ($('#onHandle').value || '').trim();
+      var pass = $('#onPass').value || '';
+      if (!/^[^@\s]+@[^@\s.]+\.[^@\s]{2,}$/.test(email)) { err('Type your email address, for example you@example.com. No email? Use Continue as guest below.'); return; }
+      if (pass.length < 8) { err('The password needs at least 8 characters.'); return; }
+      var btns = [$('#onSignup'), $('#onSignin')];
+      btns.forEach(function (b) { if (b) b.disabled = true; });
+      var done = function () { btns.forEach(function (b) { if (b) b.disabled = false; }); };
+      api(path, 'POST', { email: email, password: pass })
+        .then(function (d) { done(); signedIn(d.user, d.token); if (okMsg) VC.toast(okMsg); })
+        .catch(function (e) { done(); err(e.message); if (/No server connected/.test(e.message || '')) serverDown(); });
     };
+    $('#onSignup').onclick = function () { authClick('/api/auth/signup', 'Account created'); };
+    $('#onSignin').onclick = function () { authClick('/api/auth/signin', 'Signed in'); };
+
+    /* one tap, no form */
+    $('#onGuest').onclick = function () {
+      err('');
+      if (O.offline) { err(noServerMsg()); serverDown(); return; }
+      var b = $('#onGuest');
+      b.disabled = true; b.textContent = 'Creating a guest account…';
+      api('/api/auth/guest', 'POST', {})
+        .then(function (d) { b.disabled = false; b.textContent = 'Continue as guest'; signedIn(d.user, d.token); VC.toast('Playing as ' + d.user.handle); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Continue as guest'; err(e.message); if (/No server connected/.test(e.message || '')) serverDown(); });
+    };
+
+    /* Google and Facebook come from the server, which knows whether its
+       credentials are set. A disabled provider shows its reason instead of
+       pretending to work. */
+    var loadProviders = function () {
+      if (O.offline) {
+        ['#onGoogle', '#onFacebook'].forEach(function (sel) {
+          var b = $(sel);
+          if (b) { b.classList.add('off'); b.setAttribute('aria-disabled', 'true'); b.onclick = function () { err('Google and Facebook sign-in need the server. Open the hosted copy to use them.'); }; }
+        });
+        var g = $('#onGoogleWhy');
+        if (g) { g.hidden = false; g.textContent = 'Google and Facebook sign-in need the server. Open the hosted copy to use them.'; }
+        return;
+      }
+      api('/api/auth/providers').then(function (d) {
+        O.providers = d.providers || [];
+        O.providers.forEach(function (p) {
+          var btn = p.id === 'google' ? $('#onGoogle') : p.id === 'facebook' ? $('#onFacebook') : null;
+          var why = p.id === 'google' ? $('#onGoogleWhy') : p.id === 'facebook' ? $('#onFacebookWhy') : null;
+          if (!btn) return;
+          btn.removeAttribute('disabled');
+          btn.setAttribute('aria-disabled', p.enabled ? 'false' : 'true');
+          if (p.enabled) btn.classList.remove('off'); else btn.classList.add('off');
+          if (why) { why.hidden = !!p.enabled; why.textContent = p.reason || ''; }
+          btn.onclick = function () {
+            err('');
+            if (!p.enabled) { err(p.reason || (p.label + ' sign-in is not available yet')); return; }
+            var next = location.protocol === 'file:' ? '/' : (location.pathname + location.search || '/');
+            location.href = O.base.replace(/\/$/, '') + p.startUrl + '?next=' + encodeURIComponent(next);
+          };
+        });
+      }).catch(function () {});
+    };
+    loadProviders();
+    /* Coming back from Google: the server hands the session over in the hash. */
+    var hashToken = null;
+    var hm = /(?:^#|&)token=([^&]+)/.exec(location.hash || '');
+    if (hm) {
+      hashToken = decodeURIComponent(hm[1]);
+      storeToken(hashToken);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+    }
+    setState('checking…', '');
+    checkServer(3500).then(function () {
+      serverUp();
+      setState('reachable', 'lime');
+      /* Stay signed in: the stored token is the session. */
+      return api('/api/auth/session').then(function (d) { signedIn(d.user, null); })
+        .catch(function () {
+          if (hashToken) { clearToken(); err('That sign-in link did not work. Try again.'); }
+        });
+    }).catch(function () { serverDown(); });
     $('#onQueue').onclick = function () { startMatch(); };
     $('#onQueueCancel').onclick = function () { cancelQueue(); };
     $('#onChallenge').onclick = function () {
@@ -4761,12 +6918,13 @@ window.Chess = Chess;
     $('#tourCreate').onclick = function () {
       var name = ($('#tourName').value || '').trim();
       if (name.length < 3) { VC.toast('Name is too short'); return; }
-      api('/api/tournaments', 'POST', { name: name, durationMin: 20, clockMs: 180000, incrementMs: 1000 })
+      var fmt = ($('#tourFormat') && $('#tourFormat').value) || 'arena';
+      api('/api/tournaments', 'POST', { name: name, durationMin: 20, clockMs: 180000, incrementMs: 1000, format: fmt })
         .then(function () { VC.toast('Tournament created'); $('#tourName').value = ''; loadTournaments(); })
         .catch(function (e) { VC.toast(e.message); });
     };
-    if (O.offline) { setState('not connected', ''); return; }  /* no probing from a file:// copy */
-    api('/api/me').then(function (d) { signedIn(d.user); }).catch(function () { setState('not signed in', ''); });
+    if (O.offline) { serverDown(); return; }  /* a file:// copy cannot reach a server */
+    /* the chip keeps whatever the boot probe decided: reachable / no server */
   }
 
   var lobbyTimer = null;
@@ -4777,11 +6935,336 @@ window.Chess = Chess;
     }, 5000);
   }
   var _signedIn = signedIn;
-  signedIn = function (user) { _signedIn(user); startLobbyPoll(); };
+  signedIn = function (user, token) { _signedIn(user, token); startLobbyPoll(); };
   VC.Online.signedIn = signedIn;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})(window.VC);
+
+
+(function (VC) {
+  'use strict';
+  /* ============================== FEATURE SCREENS ==============================
+     Plan card, game archive with the server's analysis, following, leaderboard,
+     the report form, and the moderator / admin panels. Everything here talks to
+     the live server; with no server signed in each card says so plainly instead
+     of showing an empty box. */
+  var $ = VC.$;
+  var O = VC.Online;
+
+  function api(path, method, body) { return O.api(path, method, body); }
+  function signedIn() { return !!(O.me); }
+  function needSignIn(box, what) {
+    box.innerHTML = '<div class="dim pad">' + what + ' needs a server account. Sign in on the Online tab, or play as a guest there in one tap.</div>';
+  }
+
+  /* ---------- plan ---------- */
+  function renderPlans() {
+    var box = $('#plansList');
+    if (!box) return;
+    if (!signedIn()) { needSignIn(box, 'Your plan'); $('#planChip').textContent = 'free'; return; }
+    api('/api/plans').then(function (d) {
+      $('#planChip').textContent = d.current;
+      var rows = d.plans.map(function (p) {
+        return '<div class="planRow' + (p.switchedOn ? ' on' : '') + '">' +
+          '<div class="planHead"><b>' + VC.esc(p.name) + '</b>' +
+          (p.switchedOn ? '<span class="chip lime">switched on for you</span>' : '') + '</div>' +
+          '<ul class="planList">' + p.includes.map(function (x) { return '<li>' + VC.esc(x) + '</li>'; }).join('') + '</ul></div>';
+      }).join('');
+      box.innerHTML = rows + '<div class="note" style="margin-top:10px">' + VC.esc(d.note) + '</div>';
+    }).catch(function (e) { needSignIn(box, 'Your plan'); });
+  }
+
+  /* ---------- archive ---------- */
+  var archiveGames = [];
+  function renderArchive() {
+    var box = $('#archiveList');
+    if (!box) return;
+    if (!signedIn()) { needSignIn(box, 'The game archive'); return; }
+    api('/api/games/mine').then(function (d) {
+      archiveGames = d.games || [];
+      $('#archiveCount').textContent = archiveGames.length;
+      if (!archiveGames.length) { box.innerHTML = '<div class="dim pad">No finished games yet. Play one on the Online tab and it appears here.</div>'; return; }
+      box.innerHTML = archiveGames.map(function (g, i) {
+        var cls = g.result === 'won' ? 'w' : g.result === 'lost' ? 'l' : 'd';
+        var res = g.result === 'won' ? 'WON' : g.result === 'lost' ? 'LOST' : 'DRAW';
+        var when = g.endedAt ? new Date(g.endedAt).toLocaleDateString() : '';
+        return '<div class="pRow arcRow" data-arc="' + i + '"><span class="res ' + cls + '">' + res + '</span>' +
+          '<div><div class="ttl">' + (g.color === 'white' ? 'White' : 'Black') + ' vs ' + VC.esc(g.opponent) + '</div>' +
+          '<div class="sub">' + VC.esc(g.reason || '') + ' · ' + g.moves + ' moves · ' + when + '</div></div>' +
+          '<div class="right">›</div></div>';
+      }).join('');
+      VC.$$('#archiveList .arcRow').forEach(function (row) {
+        row.onclick = function () { openAnalysis(archiveGames[Number(row.getAttribute('data-arc'))]); };
+      });
+    }).catch(function () { needSignIn(box, 'The game archive'); });
+  }
+
+  /* ---------- analysis screen ---------- */
+  var A = { game: null, chess: null, board: null, ply: 0, moves: [], jobId: null, timer: null };
+  function openAnalysis(game) {
+    A.game = game;
+    A.moves = [];
+    A.ply = 0;
+    A.jobId = null;
+    A.chess = new Chess();
+    VC.setScreen('analysis');
+    $('#analysisTitle').textContent = (game.color === 'white' ? 'White' : 'Black') + ' vs ' + game.opponent;
+    $('#analysisStatus').textContent = 'loading';
+    $('#anSummary').innerHTML = '';
+    $('#anErr').textContent = '';
+    if (!A.board) {
+      A.board = new VC.Board($('#analysisBoard'), { chess: A.chess, interactive: false });
+    }
+    A.board.setChess(A.chess);
+    api('/api/games/' + encodeURIComponent(game.id)).then(function (d) {
+      A.moves = (d.game && d.game.moves) || [];
+      $('#anMoveCount').textContent = A.moves.length;
+      $('#analysisStatus').textContent = 'ready';
+      renderMoveList();
+      renderAnalysisSummary(null);
+    }).catch(function (e) { $('#analysisStatus').textContent = 'error'; $('#anErr').textContent = e.message; });
+  }
+  function renderMoveList() {
+    var box = $('#anMoves');
+    box.innerHTML = A.moves.map(function (m, i) {
+      return '<span class="anMove" data-ply="' + (i + 1) + '">' + (i % 2 === 0 ? ((i / 2 + 1) + '. ') : '') + VC.esc(m.san || m.uci) + '</span>';
+    }).join(' ');
+    VC.$$('#anMoves .anMove').forEach(function (el) {
+      el.onclick = function () { gotoPly(Number(el.getAttribute('data-ply'))); };
+    });
+  }
+  function gotoPly(n) {
+    A.chess = new Chess();
+    for (var i = 0; i < n && i < A.moves.length; i++) {
+      var m = A.moves[i];
+      try { A.chess.move({ from: m.uci.slice(0, 2), to: m.uci.slice(2, 4), promotion: m.uci[4] || 'q' }); } catch (e) { break; }
+    }
+    A.ply = n;
+    A.board.setChess(A.chess);
+    if (n > 0) {
+      var last = A.moves[n - 1];
+      A.board.setLastMove(last.uci.slice(0, 2), last.uci.slice(2, 4));
+    }
+  }
+  function renderAnalysisSummary(res) {
+    var box = $('#anSummary');
+    if (!res) { box.innerHTML = '<div class="note">Request an analysis and the server replays every move with Stockfish: blunders, mistakes, inaccuracies and an accuracy percentage for both sides.</div>'; return; }
+    function side(name, s) {
+      return '<div class="anSide"><b>' + name + '</b><span class="acc">' + s.accuracy + '%</span>' +
+        '<div class="anLine">' + s.blunders + ' blunders · ' + s.mistakes + ' mistakes · ' + s.inaccuracies + ' inaccuracies · ' + s.best + ' best</div></div>';
+    }
+    box.innerHTML = side('White', res.white) + side('Black', res.black) +
+      '<div class="note">' + VC.esc(res.method) + '. Coaching numbers, not a verdict on anyone.</div>';
+    /* mark the moves on the list */
+    VC.$$('#anMoves .anMove').forEach(function (el) {
+      var ply = Number(el.getAttribute('data-ply'));
+      var m = res.plies[ply - 1];
+      if (!m) return;
+      el.className = 'anMove ' + m.quality;
+      el.title = m.quality + ' (' + m.loss + ' centipawns)';
+    });
+  }
+  function requestAnalysis() {
+    if (!A.game) return;
+    var btn = $('#anRequest');
+    btn.disabled = true;
+    btn.textContent = 'Analysing…';
+    $('#anErr').textContent = '';
+    api('/api/games/' + encodeURIComponent(A.game.id) + '/analyse', 'POST', {})
+      .then(function (d) {
+        A.jobId = d.job.id;
+        $('#analysisStatus').textContent = 'analysing';
+        pollJob();
+      })
+      .catch(function (e) {
+        btn.disabled = false;
+        btn.textContent = 'Request analysis';
+        $('#anErr').textContent = e.message;
+      });
+  }
+  function pollJob() {
+    if (A.timer) clearTimeout(A.timer);
+    A.timer = setTimeout(function () {
+      api('/api/analysis/' + encodeURIComponent(A.jobId)).then(function (d) {
+        if (d.job.status === 'running') { pollJob(); return; }
+        var btn = $('#anRequest');
+        btn.disabled = false;
+        btn.textContent = 'Request analysis';
+        if (d.job.status === 'done' && d.job.result) {
+          $('#analysisStatus').textContent = 'analysed';
+          renderAnalysisSummary(d.job.result);
+        } else {
+          $('#analysisStatus').textContent = 'failed';
+          $('#anErr').textContent = (d.job.result && d.job.result.error) || 'the analysis failed';
+        }
+      }).catch(function (e) {
+        $('#anErr').textContent = e.message;
+        $('#analysisStatus').textContent = 'error';
+        var btn = $('#anRequest');
+        btn.disabled = false;
+        btn.textContent = 'Request analysis';
+      });
+    }, 1500);
+  }
+
+  /* ---------- following + leaderboard ---------- */
+  function renderFollowing() {
+    var box = $('#followingList');
+    if (!box) return;
+    if (!signedIn()) { needSignIn(box, 'Following'); return; }
+    api('/api/following').then(function (d) {
+      var list = d.following || [];
+      $('#followingCount').textContent = list.length;
+      if (!list.length) { box.innerHTML = '<div class="dim pad">You are not following anyone yet. Search a player below and follow them.</div>'; return; }
+      box.innerHTML = list.map(function (u) {
+        return '<div class="pRow"><div class="avatar">' + VC.esc((u.handle || '?').charAt(0).toUpperCase()) + '</div>' +
+          '<div><div class="ttl">' + VC.esc(u.handle) + '</div><div class="sub">rating ' + u.rating + ' · ' + (u.ratedGames || 0) + ' rated games</div></div>' +
+          '<div class="right"><a href="#" data-unfollow="' + VC.esc(u.handle) + '">unfollow</a></div></div>';
+      }).join('');
+      VC.$$('#followingList a[data-unfollow]').forEach(function (a) {
+        a.onclick = function (e) {
+          e.preventDefault();
+          api('/api/follow/' + encodeURIComponent(a.getAttribute('data-unfollow')), 'DELETE')
+            .then(function () { VC.toast('Unfollowed'); renderFollowing(); })
+            .catch(function (x) { VC.toast(x.message); });
+        };
+      });
+    }).catch(function () { needSignIn(box, 'Following'); });
+  }
+  function renderLeaderboard() {
+    var box = $('#leaderList');
+    if (!box) return;
+    if (!signedIn()) { needSignIn(box, 'The leaderboard'); return; }
+    api('/api/leaderboard').then(function (d) {
+      var list = d.leaderboard || d.players || [];
+      if (!list.length) { box.innerHTML = '<div class="dim pad">No rated games played yet.</div>'; return; }
+      box.innerHTML = list.slice(0, 10).map(function (u, i) {
+        return '<div class="pRow"><div class="num">' + (i + 1) + '</div><div><div class="ttl">' + VC.esc(u.handle) + '</div>' +
+          '<div class="sub">' + (u.ratedGames || 0) + ' rated games</div></div><div class="right">' + u.rating + '</div></div>';
+      }).join('');
+    }).catch(function () { needSignIn(box, 'The leaderboard'); });
+  }
+
+  /* ---------- report form ---------- */
+  function openReport(targetHandle) {
+    var box = $('#onlineReportBox');
+    if (!box) return;
+    box.hidden = false;
+    box.innerHTML = '<div class="cardHead"><h3>Report a problem</h3><span class="chip dim">goes to a moderator</span></div>' +
+      '<div class="note">Reports go into the moderator queue on this server. They are read by a person, not by a program.</div>' +
+      '<div class="searchRow" style="margin-top:9px"><input id="reportTarget" type="text" placeholder="player handle (optional)" value="' + VC.esc(targetHandle || '') + '"></div>' +
+      '<div class="searchRow" style="margin-top:8px"><input id="reportReason" type="text" placeholder="what happened (3+ words)" maxlength="60"></div>' +
+      '<button class="btn primary wide" id="reportSend" style="margin-top:9px">Send report</button>' +
+      '<div class="authErr" id="reportErr"></div>';
+    $('#reportSend').onclick = function () {
+      var btn = $('#reportSend');
+      btn.disabled = true;
+      api('/api/reports', 'POST', {
+        targetHandle: ($('#reportTarget').value || '').trim() || null,
+        reason: ($('#reportReason').value || '').trim()
+      }).then(function () {
+        box.hidden = true;
+        VC.toast('Report sent to the moderator queue');
+      }).catch(function (e) {
+        btn.disabled = false;
+        $('#reportErr').textContent = e.message;
+      });
+    };
+  }
+
+  /* ---------- moderator + admin ---------- */
+  function renderMod() {
+    var card = $('#modCard');
+    if (!card) return;
+    var role = O.me && O.me.role;
+    var isMod = role === 'moderator' || role === 'admin';
+    card.hidden = !isMod;
+    if (!isMod) return;
+    api('/api/mod/reports').then(function (d) {
+      var list = d.reports || [];
+      $('#modCount').textContent = list.length;
+      var box = $('#modList');
+      if (!list.length) { box.innerHTML = '<div class="dim pad">The queue is empty.</div>'; return; }
+      box.innerHTML = list.map(function (r) {
+        return '<div class="pRow"><div><div class="ttl">' + VC.esc(r.reason) + '</div>' +
+          '<div class="sub">' + VC.esc(r.reporterHandle || 'player') + (r.targetHandle ? ' → ' + VC.esc(r.targetHandle) : '') + ' · ' + VC.esc(r.status) + '</div></div>' +
+          '<div class="right"><a href="#" data-review="' + VC.esc(r.id) + '">review</a></div></div>';
+      }).join('');
+      VC.$$('#modList a[data-review]').forEach(function (a) {
+        a.onclick = function (e) {
+          e.preventDefault();
+          api('/api/mod/reports/' + encodeURIComponent(a.getAttribute('data-review')) + '/review', 'POST', { action: 'dismiss' })
+            .then(function () { VC.toast('Report reviewed'); renderMod(); })
+            .catch(function (x) { VC.toast(x.message); });
+        };
+      });
+    }).catch(function () { $('#modList').innerHTML = '<div class="dim pad">Could not load the queue.</div>'; });
+  }
+  function renderAdmin() {
+    var card = $('#adminCard');
+    if (!card) return;
+    var isAdmin = O.me && O.me.role === 'admin';
+    card.hidden = !isAdmin;
+    if (!isAdmin) return;
+    api('/api/admin/users').then(function (d) {
+      var box = $('#adminList');
+      box.innerHTML = (d.users || []).slice(0, 20).map(function (u) {
+        return '<div class="pRow"><div><div class="ttl">' + VC.esc(u.handle) + (u.isGuest ? ' <span class="chip dim">guest</span>' : '') + '</div>' +
+          '<div class="sub">' + VC.esc(u.role) + ' · ' + VC.esc(u.plan) + ' · rating ' + u.rating + '</div></div>' +
+          '<div class="right"><a href="#" data-role="' + VC.esc(u.id) + '">role</a> <a href="#" data-plan="' + VC.esc(u.id) + '">plan</a></div></div>';
+      }).join('');
+      VC.$$('#adminList a[data-role]').forEach(function (a) {
+        a.onclick = function (e) {
+          e.preventDefault();
+          var id = a.getAttribute('data-role');
+          var next = prompt('Role for this account: player, moderator or admin', 'player');
+          if (!next) return;
+          api('/api/admin/users/' + encodeURIComponent(id) + '/role', 'POST', { role: next.trim() })
+            .then(function () { VC.toast('Role updated'); renderAdmin(); })
+            .catch(function (x) { VC.toast(x.message); });
+        };
+      });
+      VC.$$('#adminList a[data-plan]').forEach(function (a) {
+        a.onclick = function (e) {
+          e.preventDefault();
+          var id = a.getAttribute('data-plan');
+          var next = prompt('Plan for this account: free or premium', 'premium');
+          if (!next) return;
+          api('/api/admin/users/' + encodeURIComponent(id) + '/plan', 'POST', { plan: next.trim() })
+            .then(function () { VC.toast('Plan updated'); renderAdmin(); renderPlans(); })
+            .catch(function (x) { VC.toast(x.message); });
+        };
+      });
+    }).catch(function () { $('#adminList').innerHTML = '<div class="dim pad">Could not load accounts.</div>'; });
+  }
+
+  function loadAll() {
+    renderPlans();
+    renderArchive();
+    renderFollowing();
+    renderLeaderboard();
+    renderMod();
+    renderAdmin();
+  }
+
+  VC.Features = {
+    loadAll: loadAll, renderPlans: renderPlans, renderArchive: renderArchive,
+    renderFollowing: renderFollowing, renderLeaderboard: renderLeaderboard,
+    openAnalysis: openAnalysis, openReport: openReport, renderMod: renderMod, renderAdmin: renderAdmin,
+    gotoPly: gotoPly, requestAnalysis: requestAnalysis
+  };
+
+  /* wiring: this file is loaded at the end of the body, so the elements exist */
+  (function wire() {
+    var b;
+    if ((b = $('#analysisBack'))) b.onclick = function () { VC.setScreen('players'); };
+    if ((b = $('#anStart'))) b.onclick = function () { gotoPly(0); };
+    if ((b = $('#anPrev'))) b.onclick = function () { gotoPly(Math.max(0, A.ply - 1)); };
+    if ((b = $('#anNext'))) b.onclick = function () { gotoPly(Math.min(A.moves.length, A.ply + 1)); };
+    if ((b = $('#anRequest'))) b.onclick = requestAnalysis;
+  })();
 })(window.VC);
 </script>
 </body>

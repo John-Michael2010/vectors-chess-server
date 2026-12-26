@@ -121,3 +121,37 @@ real players, not now.
 - **`/api/mod/integrity` says 503**: `MODS` is not set in Render's environment variables.
 - **It says 403**: your signed-in handle is not the one in `MODS`.
 - **Games feel laggy**: free instance CPU. Fewer players, or a paid instance.
+
+## Sign-in options (added in round 2)
+
+Email + password and one-tap guest accounts work with no setup at all.
+
+Google sign-in is built and switches itself on when these three values exist in
+the environment (Render → Environment):
+
+```
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI=https://YOUR-LIVE-URL/api/auth/oauth/google/callback
+```
+
+Until they are set, the Google button shows "not set up on this server yet" and
+nothing breaks. Facebook has the same flow behind `FACEBOOK_CLIENT_ID`,
+`FACEBOOK_CLIENT_SECRET` and `FACEBOOK_REDIRECT_URI`, and stays switched off with
+a plain reason until a Meta developer app exists.
+
+Optional tuning: `FREE_ANALYSES_PER_DAY` (default 3), `FREE_PUZZLES_PER_DAY`
+(default 20), `MODS` (comma-separated handles that become admins).
+
+## Rebuilding the client
+
+The app is one self-contained file, `public/index.html`, built from `../chessapp`:
+
+```
+cd chessapp && node build.js     # writes dist/index.html
+cp dist/index.html ../chess-server/public/index.html
+```
+
+The lesson curriculum is generated, not hand-written: `node chess-server/tools/build-curriculum.mjs`
+checks every position and expected move against chess.js and Stockfish and only
+then writes `chessapp/src/45-curriculum.js`.

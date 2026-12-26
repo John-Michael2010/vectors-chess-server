@@ -18,7 +18,12 @@ CREATE TABLE IF NOT EXISTS users (
   rating INTEGER NOT NULL DEFAULT 1200,
   rated_games INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
-  last_seen_at TEXT
+  last_seen_at TEXT,
+  role TEXT NOT NULL DEFAULT 'player',
+  plan TEXT NOT NULL DEFAULT 'free',
+  puzzle_rating INTEGER NOT NULL DEFAULT 1200,
+  banned_until TEXT,
+  muted_until TEXT
 );
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,
@@ -95,3 +100,91 @@ CREATE TABLE IF NOT EXISTS integrity_reports (
 );
 `);
 module.exports = db;
+
+function addColumn(table, ddl) {
+  try { db.exec('ALTER TABLE ' + table + ' ADD COLUMN ' + ddl); } catch (e) { /* already there */ }
+}
+addColumn('users', "role TEXT NOT NULL DEFAULT 'player'");
+addColumn('users', "plan TEXT NOT NULL DEFAULT 'free'");
+addColumn('users', "puzzle_rating INTEGER NOT NULL DEFAULT 1200");
+addColumn('users', "banned_until TEXT");
+addColumn('users', "muted_until TEXT");
+addColumn('users', "is_guest INTEGER NOT NULL DEFAULT 0");
+addColumn('users', "email_lc TEXT");
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_email_lc ON users (email_lc) WHERE email_lc IS NOT NULL;');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS identities (
+  provider TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  email TEXT,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (provider, subject)
+);
+CREATE TABLE IF NOT EXISTS oauth_states (
+  state TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  next TEXT,
+  created_at TEXT NOT NULL
+);
+`);
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS follows (
+  follower_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  followee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (follower_id, followee_id)
+);
+CREATE TABLE IF NOT EXISTS reports (
+  id TEXT PRIMARY KEY,
+  reporter_id TEXT NOT NULL,
+  target_id TEXT,
+  game_id TEXT,
+  reason TEXT NOT NULL,
+  note TEXT,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL,
+  reviewed_by TEXT,
+  reviewed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS puzzles (
+  id TEXT PRIMARY KEY,
+  fen TEXT NOT NULL,
+  side TEXT NOT NULL,
+  solution TEXT NOT NULL,
+  motif TEXT NOT NULL,
+  difficulty TEXT NOT NULL,
+  rating INTEGER NOT NULL,
+  source TEXT NOT NULL,
+  themes TEXT,
+  plays INTEGER NOT NULL DEFAULT 0,
+  solves INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS puzzle_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  puzzle_id TEXT NOT NULL,
+  solved INTEGER NOT NULL,
+  at TEXT NOT NULL,
+  UNIQUE (user_id, puzzle_id)
+);
+CREATE TABLE IF NOT EXISTS lesson_progress (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lesson_id TEXT NOT NULL,
+  stars INTEGER NOT NULL DEFAULT 0,
+  done INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, lesson_id)
+);
+CREATE TABLE IF NOT EXISTS analysis_jobs (
+  id TEXT PRIMARY KEY,
+  game_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'queued',
+  result TEXT,
+  created_at TEXT NOT NULL
+);
+`);
