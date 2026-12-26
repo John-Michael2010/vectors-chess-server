@@ -93,15 +93,16 @@
     $('#onOnlineCount').textContent = O.lobby.online.length + ' online';
     var rows = O.lobby.online.map(function (u) {
       var me = O.me && u.id === O.me.id;
-      return '<div class="pRow"><div><div class="ttl">' + VC.esc(u.handle) + (me ? ' (you)' : '') + '</div><div class="sub">' + u.rating + '</div></div></div>';
+      return '<div class="pRow"><div><div class="ttl">' + VC.esc(u.handle) + VC.nameChip(u.plan, u.role) + (me ? ' (you)' : '') + '</div><div class="sub">' + u.rating + '</div></div></div>';
     }).join('');
     if (O.lobby.queue.length) rows += '<div class="dim pad">' + O.lobby.queue.length + ' waiting in the queue</div>';
     var open = (O.lobby.openGames || []).filter(function (g) { return !O.me || g.whiteId !== O.me.id; });
     var cnt = $('#onOpenCount'); if (cnt) cnt.textContent = open.length;
     if (open.length) {
       rows += open.map(function (g) {
-        var owner = (O.lobby.online.filter(function (u) { return u.id === g.whiteId; })[0] || {}).handle || 'a player';
-        return '<div class="pRow"><div><div class="ttl">' + VC.esc(owner) + ' is waiting</div><div class="sub">' + Math.round(g.clockMs / 60000) + '+' + (g.incrementMs / 1000) + ' · rated</div></div>' +
+        var ownerRec = O.lobby.online.filter(function (u) { return u.id === g.whiteId; })[0] || {};
+        var owner = ownerRec.handle || 'a player';
+        return '<div class="pRow"><div><div class="ttl">' + VC.esc(owner) + VC.nameChip(ownerRec.plan, ownerRec.role) + ' is waiting</div><div class="sub">' + Math.round(g.clockMs / 60000) + '+' + (g.incrementMs / 1000) + ' · rated</div></div>' +
           '<div class="right"><a href="#" data-join="' + g.id + '">join</a></div></div>';
       }).join('');
     }
@@ -144,7 +145,15 @@
   function renderGame(g) {
     O.game = g;
     $('#onlineGame').hidden = false;
-    $('#onGameTitle').textContent = g.mode === 'bot' ? 'You vs the bot' : 'Online game';
+    if (g.mode === 'bot') {
+      $('#onGameTitle').textContent = 'You vs the bot';
+    } else {
+      var oppId = (O.me && g.whiteId === O.me.id) ? g.blackId : g.whiteId;
+      var oppRec = (O.lobby && O.lobby.online ? O.lobby.online : []).filter(function (u) { return u.id === oppId; })[0];
+      $('#onGameTitle').innerHTML = oppRec
+        ? 'vs ' + VC.esc(oppRec.handle) + VC.nameChip(oppRec.plan, oppRec.role)
+        : 'Online game';
+    }
     $('#onGameState').textContent = g.status;
     $('#onMoves').textContent = g.moves.length + ' moves';
     var chess = new Chess(g.fen);
@@ -243,7 +252,7 @@
     if (!O.me) return;
     $('#onlineMe').innerHTML = '<div class="pRow"><div class="avatar">' + VC.esc(O.me.handle.charAt(0).toUpperCase()) + '</div><div><div class="ttl">' + VC.esc(O.me.handle) +
       (O.me.isGuest ? ' <span class="chip dim" style="margin-left:6px">guest</span>' : '') + '</div>' +
-      '<div class="sub">' + VC.esc(accountLine(O.me)) + '</div></div><div class="right">' + (O.me.role === 'admin' ? '' : '<a href="#" id="onClaimAdmin">admin</a><br>') + '<a href="#" id="onRename">change name</a><br><a href="#" id="onReport">report</a><br><a href="#" id="onSignout">sign out</a></div></div>' +
+      VC.nameChip(O.me.plan, O.me.role) + '<div class="sub">' + VC.esc(accountLine(O.me)) + '</div></div><div class="right">' + (O.me.role === 'admin' ? '' : '<a href="#" id="onClaimAdmin">admin</a><br>') + '<a href="#" id="onRename">change name</a><br><a href="#" id="onReport">report</a><br><a href="#" id="onSignout">sign out</a></div></div>' +
       '<div id="renameBox" hidden style="margin-top:10px"><div class="searchRow"><input id="renameInput" type="text" placeholder="new display name" maxlength="20" autocomplete="off" spellcheck="false"><button class="btn" id="renameSave">Save</button></div><div class="authErr" id="renameErr"></div></div>';
     var ca = $('#onClaimAdmin');
     if (ca) ca.onclick = function (e) {

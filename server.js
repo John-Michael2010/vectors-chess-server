@@ -339,9 +339,12 @@ app.post('/api/reports', auth, function (req, res) {
 app.get('/api/mod/reports', auth, requireRole('moderator'), function (req, res) {
   const rows = db.prepare('SELECT * FROM reports ORDER BY created_at DESC LIMIT 100').all();
   const users = {};
-  db.prepare('SELECT id, handle FROM users').all().forEach(function (u) { users[u.id] = u.handle; });
+  db.prepare('SELECT id, handle, plan, role FROM users').all().forEach(function (u) { users[u.id] = u; });
   res.json({ reports: rows.map(function (r) {
-    return { id: r.id, reporter: users[r.reporter_id] || r.reporter_id, target: users[r.target_id] || null,
+    const rep = users[r.reporter_id] || null, tgt = r.target_id ? users[r.target_id] : null;
+    return { id: r.id, reporter: rep ? rep.handle : r.reporter_id, target: tgt ? tgt.handle : null,
+             reporterHandle: rep ? rep.handle : r.reporter_id, targetHandle: tgt ? tgt.handle : null,
+             targetPlan: tgt ? planOf(tgt) : 'free', targetRole: tgt ? roleOf(tgt) : 'player',
              gameId: r.game_id, reason: r.reason, note: r.note, status: r.status, createdAt: r.created_at };
   }) });
 });
@@ -417,12 +420,12 @@ app.delete('/api/follow/:handle', auth, function (req, res) {
   res.json({ ok: true, following: false });
 });
 app.get('/api/following', auth, function (req, res) {
-  const rows = db.prepare('SELECT u.id, u.handle, u.rating FROM follows f JOIN users u ON u.id = f.followee_id WHERE f.follower_id = ?').all(req.user.id);
-  res.json({ following: rows });
+  const rows = db.prepare('SELECT u.id, u.handle, u.rating, u.rated_games, u.plan, u.role FROM follows f JOIN users u ON u.id = f.followee_id WHERE f.follower_id = ?').all(req.user.id);
+  res.json({ following: rows.map(function (r) { return { id: r.id, handle: r.handle, rating: r.rating, ratedGames: r.rated_games, plan: planOf(r), role: roleOf(r) }; }) });
 });
 app.get('/api/leaderboard', auth, function (req, res) {
-  const rows = db.prepare('SELECT handle, rating, rated_games FROM users WHERE rated_games > 0 ORDER BY rating DESC LIMIT 25').all();
-  res.json({ leaders: rows });
+  const rows = db.prepare('SELECT handle, rating, rated_games, plan, role FROM users WHERE rated_games > 0 ORDER BY rating DESC LIMIT 25').all();
+  res.json({ leaders: rows.map(function (r) { return { handle: r.handle, rating: r.rating, ratedGames: r.rated_games, plan: planOf(r), role: roleOf(r) }; }) });
 });
 
 /* ---------------- per-game analysis, plan gated ---------------- */
@@ -465,10 +468,12 @@ app.get('/api/games/mine', auth, function (req, res) {
     if (g.result === '1-0') result = iAmWhite ? 'won' : 'lost';
     else if (g.result === '0-1') result = iAmWhite ? 'lost' : 'won';
     const oppId = iAmWhite ? g.black_id : g.white_id;
-    const opp = oppId ? db.prepare('SELECT handle, rating FROM users WHERE id = ?').get(oppId) : null;
+    const opp = oppId ? db.prepare('SELECT handle, rating, plan, role FROM users WHERE id = ?').get(oppId) : null;
     return {
       id: g.id, result: result, color: iAmWhite ? 'white' : 'black',
       opponent: opp ? opp.handle : (g.mode === 'bot' ? 'bot' : 'unknown'),
+      opponentPlan: opp ? planOf(opp) : 'free',
+      opponentRole: opp ? roleOf(opp) : 'player',
       opponentRating: opp ? opp.rating : null,
       moves: (JSON.parse(g.moves || '[]') || []).length,
       reason: g.result_reason, mode: g.mode, endedAt: g.ended_at, rated: !!g.rated
@@ -736,8 +741,8 @@ function broadcastGame(gameId) {
 }
 function onlineList() {
   return Array.from(online.keys()).map(function (uid) {
-    const u = db.prepare('SELECT handle, rating FROM users WHERE id = ?').get(uid);
-    return u ? { id: uid, handle: u.handle, rating: u.rating } : null;
+    const u = db.prepare('SELECT handle, rating, plan, role FROM users WHERE id = ?').get(uid);
+    return u ? { id: uid, handle: u.handle, rating: u.rating, plan: planOf(u), role: roleOf(u) } : null;
   }).filter(Boolean);
 }
 wss.on('connection', function (ws, req) {

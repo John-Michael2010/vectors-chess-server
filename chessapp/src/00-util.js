@@ -77,6 +77,15 @@ window.VC = window.VC || {};
     var m = (e && e.reason && (e.reason.message || e.reason)) || 'unknown error';
     VC.showError('Something went wrong: ' + m + '.');
   });
+  /* The premium mark. One place decides what it looks like, so it reads the same
+     in the account card, the lobby, the Players page, the archive and a game. */
+  VC.nameChip = function (plan, role) {
+    var out = '';
+    if (plan === 'premium') out += '<span class="proChip" title="Premium plan">PRO</span>';
+    if (role === 'admin') out += '<span class="roleChip" title="Administrator">ADMIN</span>';
+    else if (role === 'moderator') out += '<span class="roleChip" title="Moderator">MOD</span>';
+    return out;
+  };
   VC.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];

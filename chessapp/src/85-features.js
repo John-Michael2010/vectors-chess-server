@@ -46,7 +46,7 @@
         var res = g.result === 'won' ? 'WON' : g.result === 'lost' ? 'LOST' : 'DRAW';
         var when = g.endedAt ? new Date(g.endedAt).toLocaleDateString() : '';
         return '<div class="pRow arcRow" data-arc="' + i + '"><span class="res ' + cls + '">' + res + '</span>' +
-          '<div><div class="ttl">' + (g.color === 'white' ? 'White' : 'Black') + ' vs ' + VC.esc(g.opponent) + '</div>' +
+          '<div><div class="ttl">' + (g.color === 'white' ? 'White' : 'Black') + ' vs ' + VC.esc(g.opponent) + VC.nameChip(g.opponentPlan, g.opponentRole) + '</div>' +
           '<div class="sub">' + VC.esc(g.reason || '') + ' · ' + g.moves + ' moves · ' + when + '</div></div>' +
           '<div class="right">›</div></div>';
       }).join('');
@@ -175,7 +175,7 @@
       if (!list.length) { box.innerHTML = '<div class="dim pad">You are not following anyone yet. Search a player below and follow them.</div>'; return; }
       box.innerHTML = list.map(function (u) {
         return '<div class="pRow"><div class="avatar">' + VC.esc((u.handle || '?').charAt(0).toUpperCase()) + '</div>' +
-          '<div><div class="ttl">' + VC.esc(u.handle) + '</div><div class="sub">rating ' + u.rating + ' · ' + (u.ratedGames || 0) + ' rated games</div></div>' +
+          '<div><div class="ttl">' + VC.esc(u.handle) + VC.nameChip(u.plan, u.role) + '</div><div class="sub">rating ' + u.rating + ' · ' + (u.ratedGames || 0) + ' rated games</div></div>' +
           '<div class="right"><a href="#" data-unfollow="' + VC.esc(u.handle) + '">unfollow</a></div></div>';
       }).join('');
       VC.$$('#followingList a[data-unfollow]').forEach(function (a) {
@@ -193,10 +193,10 @@
     if (!box) return;
     if (!signedIn()) { needSignIn(box, 'The leaderboard'); return; }
     api('/api/leaderboard').then(function (d) {
-      var list = d.leaderboard || d.players || [];
+      var list = d.leaders || d.leaderboard || d.players || [];
       if (!list.length) { box.innerHTML = '<div class="dim pad">No rated games played yet.</div>'; return; }
       box.innerHTML = list.slice(0, 10).map(function (u, i) {
-        return '<div class="pRow"><div class="num">' + (i + 1) + '</div><div><div class="ttl">' + VC.esc(u.handle) + '</div>' +
+        return '<div class="pRow"><div class="num">' + (i + 1) + '</div><div><div class="ttl">' + VC.esc(u.handle) + VC.nameChip(u.plan, u.role) + '</div>' +
           '<div class="sub">' + (u.ratedGames || 0) + ' rated games</div></div><div class="right">' + u.rating + '</div></div>';
       }).join('');
     }).catch(function () { needSignIn(box, 'The leaderboard'); });
@@ -243,7 +243,7 @@
       var box = $('#modList');
       if (!list.length) { box.innerHTML = '<div class="dim pad">The queue is empty.</div>'; return; }
       box.innerHTML = list.map(function (r) {
-        return '<div class="pRow"><div><div class="ttl">' + VC.esc(r.reason) + '</div>' +
+        return '<div class="pRow"><div><div class="ttl">' + VC.esc(r.reason) + VC.nameChip(r.targetPlan, r.targetRole) + '</div>' +
           '<div class="sub">' + VC.esc(r.reporterHandle || 'player') + (r.targetHandle ? ' → ' + VC.esc(r.targetHandle) : '') + ' · ' + VC.esc(r.status) + '</div></div>' +
           '<div class="right"><a href="#" data-review="' + VC.esc(r.id) + '">review</a></div></div>';
       }).join('');
